@@ -37,6 +37,8 @@ export type BrandName =
   | string;
 
 export interface Transaction {
+ excludedFromAnalytics?: boolean;
+ location?:string;
   kind?:
     | "external"
     | "internal"

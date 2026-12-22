@@ -166,12 +166,17 @@ export function CryptoScreen() {
             </button>
           </section>
         )}
+        {!total && (
+          <button className="offer-tile" onClick={() => open("Trade crypto")}>
+            Getting started with crypto<span>Explore demo assets →</span>
+          </button>
+        )}
         <section className="reference-crypto-transactions">
           <button
             className="reference-widget-title"
             onClick={() => open("Crypto transactions")}
           >
-            Transactions <OfficialIcon name="chevron-right" />
+            Demo transactions <OfficialIcon name="chevron-right" />
           </button>
           {activity.slice(0, 2).map((tx) => (
             <button
@@ -293,6 +298,26 @@ export function CryptoScreen() {
             <OfficialIcon name="chevron-right" />
           </button>
         </section>
+        <button
+          className="offer-tile"
+          onClick={() => state.setWalletOpen(true)}
+        >
+          Cards <span>Explore your virtual cards →</span>
+        </button>
+        <section className="invest-market-panel">
+          <h2>Assets</h2>
+          {assets.slice(0, 6).map((a) => (
+            <button
+              key={a.symbol}
+              className="invest-watch-row"
+              onClick={() => state.openTrade(a.symbol)}
+            >
+              <Token symbol={a.symbol} />
+              <span>{a.name}</span>
+              <strong>{money(a.price)}</strong>
+            </button>
+          ))}
+        </section>
         <p className="reference-prototype-note">
           Prices, charts, rates and market moves are fixed presentation data.
         </p>
@@ -398,7 +423,7 @@ export function CryptoScreen() {
                 ) : (
                   <>
                     <div className="profile-share-card">
-                      demo:{symbol.toLowerCase()}:mihai
+                      demo:{symbol.toLowerCase()}:alex.demo
                     </div>
                     <p>
                       Fund this simulated holding from Personal RON. The sample
@@ -533,7 +558,7 @@ export function CryptoScreen() {
                 <div className="profile-detail-row">
                   {selectedActivity.title}
                 </div>
-                <div className="profile-detail-row">Completed</div>
+                <div className="profile-detail-row">Completed · Demo</div>
                 <div className="profile-detail-row">
                   {money(selectedActivity.value)}
                 </div>

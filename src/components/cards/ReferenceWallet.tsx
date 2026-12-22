@@ -37,7 +37,7 @@ export function ReferenceWallet() {
           if (node) node.inert = adding || mapOpen || !!selected;
         }}
       >
-        <LightRays theme="points" />
+        <LightRays theme="mist" />
         <button
           className="reference-back"
           aria-label="Close wallet"
@@ -79,7 +79,7 @@ export function ReferenceWallet() {
             </span>
           </button>
         </div>
-        <button
+        <button className="offer-tile" onClick={()=>{state.setWalletOpen(false);state.setUiPanel("plan")}}>Your plan <span>Explore benefits →</span></button><button
           className="reference-map wallet-map"
           aria-label="View sample ATM locations"
           onClick={() => setMapOpen(true)}

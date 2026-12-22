@@ -31,7 +31,7 @@ export function AccountsDrawer({ onCredit }: { onCredit?: () => void }) {
           className="accounts-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0,pointerEvents:"none" }}
         >
           <button
             className="accounts-backdrop"
@@ -78,13 +78,13 @@ export function AccountsDrawer({ onCredit }: { onCredit?: () => void }) {
                   <strong>
                     {formatCurrencyAmount(account.balance, account.currency)}
                   </strong>
-                  {state.homeAccount === "personal" &&
+                  {!state.overview && state.homeAccount === "personal" &&
                     state.activeCurrency === account.code && (
                       <OfficialIcon name="check" />
                     )}
                 </button>
               ))}
-              <div className="account-row">
+              <button className="account-row" onClick={()=>{state.setOverview("all");close()}}>
                 <i>
                   <OfficialIcon name="coins" />
                 </i>
@@ -93,7 +93,7 @@ export function AccountsDrawer({ onCredit }: { onCredit?: () => void }) {
                   <small>{Object.keys(state.accounts).length} accounts</small>
                 </span>
                 <strong>{formatCurrencyAmount(total, "RON")}</strong>
-              </div>
+              </button>
             </div>
             <h2>Pockets</h2>
             <button
@@ -116,7 +116,7 @@ export function AccountsDrawer({ onCredit }: { onCredit?: () => void }) {
               className="accounts-card account-row"
               onClick={() => {
                 close();
-                state.openTrade("SAVINGS");
+                state.setOverview("savings");
               }}
             >
               <i>
@@ -144,12 +144,12 @@ export function AccountsDrawer({ onCredit }: { onCredit?: () => void }) {
               </span>
               <OfficialIcon name="chevron-right" />
             </button>
-            <h2>Maria</h2>
+            <h2>Joint</h2>
             <button
               className="accounts-card account-row"
               onClick={() => {
                 close();
-                state.setUiPanel("joint");
+                state.setOverview("joint");
               }}
             >
               <i>M</i>

@@ -53,6 +53,8 @@ export function HubScreen() {
   const [message, setMessage] = useState("");
   const [promo, setPromo] = useState(true);
   const [menu, setMenu] = useState<string | null>(null);
+  const [partner, visit] = useState(false);
+  const [coverLoaded, setCoverLoaded] = useState(false);
   const [promoIndex, setPromoIndex] = useState(0);
   const promos = [
     {
@@ -74,16 +76,16 @@ export function HubScreen() {
     },
   ];
   useEffect(() => {
-    state.setScreenOverlayOpen(!!selected || !!menu);
+    state.setScreenOverlayOpen(partner || !!selected || !!menu);
     return () => useRevolutStore.getState().setScreenOverlayOpen(false);
-  }, [selected, menu]);
+  }, [selected, menu, partner]);
   return (
     <div className="reference-section-root">
       <section
         className="reference-points-screen no-scrollbar"
-        aria-hidden={!!selected || !!menu}
+        aria-hidden={partner || !!selected || !!menu}
         ref={(node) => {
-          if (node) node.inert = !!selected || !!menu;
+          if (node) node.inert = partner || !!selected || !!menu;
         }}
       >
         <LightRays theme="points" />
@@ -245,7 +247,7 @@ export function HubScreen() {
           </section>
           <section className="points-activity-panel">
             <h2>
-              Transactions <OfficialIcon name="chevron-right" />
+              Demo transactions <OfficialIcon name="chevron-right" />
             </h2>
             {state.transactions
               .filter(
@@ -334,6 +336,10 @@ export function HubScreen() {
               ))}
             </div>
           </section>
+          <button className="yoga-cover" onClick={() => visit(true)}>
+            <small>5× points</small>
+            <strong>Liforme</strong>Make time for movement →
+          </button>
           <section className="points-travel-panel">
             <h2>
               <BrandIcon brand="Airbnb" />
@@ -418,6 +424,72 @@ export function HubScreen() {
         </div>
       </section>
       <AnimatePresence>
+        {partner && (
+          <motion.section
+            key="partner"
+            className="partner no-scrollbar"
+            role="dialog"
+            aria-label="Liforme"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%", pointerEvents: "none" }}
+            transition={{ type: "spring", stiffness: 340, damping: 36 }}
+          >
+            <div className="yoga-cover">
+              <img
+                className="partner-image"
+                src="/yoga.jpg"
+                alt=""
+                onLoad={() => setCoverLoaded(true)}
+                onError={() => setCoverLoaded(true)}
+              />
+              <button
+                className="reference-back"
+                aria-label="Back to rewards"
+                onClick={() => visit(false)}
+              >
+                ←
+              </button>
+              <small>5× points</small>
+              <b>Liforme</b>
+            </div>
+            {!coverLoaded && <div className="partner-placeholder" aria-label="Loading offer" role="status" />}
+            <h1>Liforme</h1>
+            <p>Yoga mats and accessories</p>
+            <section className="purchase-box">
+              <div>
+                Points booster<b>5 points / 50 lei</b>
+              </div>
+              <p>
+                Illustrative offer · No points are awarded on external sites in
+                this demo.
+              </p>
+            </section>
+            <h2>How it works</h2>
+            <section className="purchase-box">
+              <p>1　Visit the partner from this page.</p>
+              <p>2　Browse mats, accessories and bundles.</p>
+              <p>3　Check the store terms before ordering.</p>
+            </section>
+            <h2>Related brands</h2>
+            <button
+              className="offer-tile"
+              onClick={() => {
+                visit(false);
+                setMenu("Redeem");
+              }}
+            >
+              Explore more shopping rewards →
+            </button>
+            <a
+              href="https://liforme.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit Liforme ↗
+            </a>
+          </motion.section>
+        )}
         {(menu === "Earn" || menu === "Redeem") && (
           <PointsMenuScreen
             key={menu}

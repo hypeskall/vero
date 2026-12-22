@@ -73,7 +73,7 @@ export function accountSummary(
     .map(personalTransaction)
     .filter((t) => t.currency === currency && isAccountMovement(t));
   const period = ledger.filter((t) => t.rawDate >= start && t.rawDate < end);
-  const external = period.filter(isExternalFlow);
+  const external = period.filter(t=>isExternalFlow(t)&&!t.excludedFromAnalytics);
   const spent = roundMoney(
     external.reduce((sum, t) => sum + Math.max(0, -t.amount), 0),
   );

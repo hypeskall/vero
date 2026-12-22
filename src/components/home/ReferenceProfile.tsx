@@ -37,7 +37,7 @@ export function ReferenceProfile() {
   const menu = [
     {
       title: "Student benefits",
-      desc: "Verify your student email",
+      desc: "Try a sample student email",
       icon: "education",
       action: () => open("Student benefits"),
     },
@@ -110,7 +110,7 @@ export function ReferenceProfile() {
       animate={{ y: transition.closing ? "100%" : 0 }}
       transition={{ type: "spring", stiffness: 340, damping: 34 }}
     >
-      <LightRays theme="points" />
+      <LightRays theme="mist" />
       <div {...gesture.handle} className="screen-sheet-grab" aria-hidden="true" />
       <header>
         <button
@@ -135,13 +135,13 @@ export function ReferenceProfile() {
       {!page ? (
         <>
           <div className="reference-profile-identity">
-            <img src="/profile.png" alt="Profile" />
+            <img src="/profile.svg" alt="Profile" />
             <h1>{displayName}</h1>
             <button
               onClick={() => open("Revtag")}
               aria-label="Show your Revtag"
             >
-              @mihai <OfficialIcon name="qr" />
+              @alex.demo <OfficialIcon name="qr" />
             </button>
           </div>
           <button
@@ -156,7 +156,7 @@ export function ReferenceProfile() {
               <OfficialIcon name="chevron-right" />
             </i>
           </button>
-          <div className="reference-profile-menu">
+          <button className="offer-tile" onClick={()=>state.setUiPanel("plan")}>Discover plan benefits <span>Explore plans →</span></button><div className="reference-profile-menu">
             {menu.map((item) => (
               <button key={item.title} onClick={item.action}>
                 <OfficialIcon name={item.icon} />
@@ -181,14 +181,14 @@ export function ReferenceProfile() {
               onSubmit={(e) => {
                 e.preventDefault();
                 setMessage(
-                  "Student email saved for this presentation. No email was sent.",
+                  "Demo only. No email was saved or sent.",
                 );
               }}
             >
-              <p>Verify your student email</p>
+              <p>Try a sample student email</p>
               <input
                 aria-label="Student email"
-                placeholder="Student email"
+                placeholder="student@example.test"
                 type="email"
                 required
                 value={email}
@@ -200,10 +200,10 @@ export function ReferenceProfile() {
           {page === "Invite friends" && (
             <>
               <p>Invite your friends to explore your presentation.</p>
-              <div className="profile-share-card">revo.local/invite/mihai</div>
+              <div className="profile-share-card">revo.local/invite/alex.demo</div>
               <button
                 className="presentation-primary"
-                onClick={() => copy("revo.local/invite/mihai")}
+                onClick={() => copy("revo.local/invite/alex.demo")}
               >
                 Copy invitation
               </button>
@@ -297,11 +297,11 @@ export function ReferenceProfile() {
             <>
               <div className="profile-share-card">
                 <OfficialIcon name="qr" />
-                <strong>@mihai</strong>
+                <strong>@alex.demo</strong>
               </div>
               <button
                 className="presentation-primary"
-                onClick={() => copy("@mihai")}
+                onClick={() => copy("@alex.demo")}
               >
                 Copy Revtag
               </button>

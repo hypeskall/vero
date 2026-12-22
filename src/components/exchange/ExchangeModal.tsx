@@ -61,8 +61,9 @@ export const ExchangeModal = () => {
     <motion.section
       {...closing.props}
       onAnimationComplete={closing.finish}
-      initial={{ x: "100%" }}
-      animate={{ x: closing.closing ? "100%" : 0 }}
+      style={{transformOrigin:"var(--origin-x,50%) var(--origin-y,50%)"}}
+ initial={{ scale:.14,opacity:0,borderRadius:55 }}
+ animate={closing.closing?{scale:.14,opacity:0,borderRadius:55}:{scale:1,opacity:1,borderRadius:0}}
       transition={{ type: "spring", damping: 34, stiffness: 340 }}
       className="move-screen"
       role="dialog"
@@ -93,7 +94,7 @@ export const ExchangeModal = () => {
       {phase === "done" ? (
         <motion.div initial={{ opacity: 0, scale: 0.94, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="move-success">
           <OfficialIcon name="check-success" />
-          <h2>Money moved</h2>
+          <h2>Demo exchange</h2>
           <p>
             {formatCurrencyAmount(value, from)} →{" "}
             {formatCurrencyAmount(received, to)}
@@ -230,14 +231,12 @@ export const ExchangeModal = () => {
                   }
                 }}
               >
-                {phase === "review" ? "Confirm exchange" : "Review order"}
+                {phase === "review" ? "Confirm demo exchange" : "Review order"}
               </button>
             </div>
             {phase === "entry" && (
               <motion.div
-                initial={{ y: 40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="move-keyboard"
+                initial={{ y: "100%", opacity: 0 }} animate={{ y: closing.closing?"130%":"0%", opacity: closing.closing?0:1 }} transition={{duration:.24}} className="move-keyboard"
               >
                 <div className="move-suggestions">
                   {[10, 20, 50, 100].map((v) => (

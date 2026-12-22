@@ -106,6 +106,8 @@ interface RevolutState {
   redeemPoints: (points: number) => string | null;
   selectedPlan: string;
   selectPlan: (plan: string) => void;
+  overview: "all" | "savings" | "joint" | null;
+  setOverview: (overview: RevolutState["overview"]) => void;
   homeAccount: "bills" | "personal";
   setHomeAccount: (account: "bills" | "personal") => void;
   billsBalance: number;
@@ -434,7 +436,7 @@ export const useRevolutStore = create<RevolutState>()(
         }
       },
       demoHoldings: {},
-      profileName: "Mihai",
+      profileName: "Alex Vale",
       setProfileName: (name) => {
         const value = name.trim().slice(0, 80);
         if (value) set({ profileName: value });
@@ -714,7 +716,9 @@ export const useRevolutStore = create<RevolutState>()(
           );
       },
       homeAccount: "personal",
-      setHomeAccount: (homeAccount) => set({ homeAccount }),
+      overview: null,
+      setOverview: (overview) => set({overview,homeAccount:"personal"}),
+      setHomeAccount: (homeAccount) => set({ homeAccount,overview:null }),
       billsBalance: 100.67,
       moveBillsMoney: (amount, withdraw) => {
         const state = get();
@@ -790,7 +794,7 @@ export const useRevolutStore = create<RevolutState>()(
       homeTool: null,
 
       setActiveCurrency: (currency: Currency) => {
-        set({ activeCurrency: currency });
+        set({ activeCurrency: currency,overview:null });
       },
 
       setAccountsDrawerOpen: (open: boolean) =>
@@ -810,7 +814,7 @@ export const useRevolutStore = create<RevolutState>()(
       addMoney: (
         amount: number,
         currency: Currency,
-        method = "Apple Pay",
+        method = "Demo card",
         cardId?: string,
       ) => {
         const state = get();
@@ -1296,7 +1300,7 @@ export const useRevolutStore = create<RevolutState>()(
         set({
           billsBalance: 100.67,
           jointBalance: 1.28,
-          homeAccount: "personal",
+          homeAccount: "personal",overview:null,
           lightPalette: "dynamic",
           accounts: DEFAULT_ACCOUNTS,
           activeCurrency: "RON",
@@ -1309,7 +1313,7 @@ export const useRevolutStore = create<RevolutState>()(
           cryptoActivity: [],
           revPoints: 1420,
           selectedPlan: "Standard",
-          profileName: "Mihai",
+          profileName: "Alex Vale",
           topUpCardId: "card-blood",
           rates: DEFAULT_RATES,
         });
@@ -1375,7 +1379,7 @@ export const useRevolutStore = create<RevolutState>()(
                 const reference = presentationTransactions.find(
                   (item) => item.id === tx.id,
                 );
-                return reference ? { ...tx, rawDate: reference.rawDate } : tx;
+                return reference ? { ...tx, rawDate: Date.parse("2026-09-30T"+reference.timestamp+":00+03:00") } : tx;
               }) || presentationTransactions,
             contacts: [
               ...presentationContacts.map((reference) => {
@@ -1409,7 +1413,7 @@ export const useRevolutStore = create<RevolutState>()(
           };
         return {
           ...old,
-          homeAccount: "personal",
+          homeAccount: "personal",overview:null,
           activeCurrency: "RON",
           accounts: {
             ...DEFAULT_ACCOUNTS,
@@ -1440,7 +1444,7 @@ export const useRevolutStore = create<RevolutState>()(
         demoHoldings: state.demoHoldings,
         revPoints: state.revPoints,
         selectedPlan: state.selectedPlan,
-        homeAccount: state.homeAccount,
+        homeAccount: state.homeAccount,overview:state.overview,
         billsBalance: state.billsBalance,
         accounts: state.accounts,
         activeCurrency: state.activeCurrency,

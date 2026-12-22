@@ -42,7 +42,7 @@ export function BillsHome({ onNavigate }: { onNavigate: (tab: TabId) => void }) 
   return <>
     <div className="bills-home no-scrollbar" aria-hidden={!!state.homeTool || !!panel || appearanceOpen} ref={node => { if (node) node.inert = !!state.homeTool || !!panel || appearanceOpen; }}>
       <header className="bills-header">
-        <button aria-label="Profile" onClick={()=>state.setUiPanel('profile')} className="bills-avatar"><img src="/profile.png" alt="Profile" /></button>
+        <button aria-label="Profile" onClick={()=>state.setUiPanel('profile')} className="bills-avatar"><img src="/profile.svg" alt="Profile" /></button>
         <button aria-label="Search" className="bills-search" onClick={()=>state.setHomeTool('search')}><Search /></button>
         <button aria-label="Analytics" className="bills-header-icon" onClick={()=>state.setHomeTool('analytics')}><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="19" width="6" height="10" rx="3"/><rect x="13" y="3" width="6" height="26" rx="3"/><rect x="23" y="11" width="6" height="18" rx="3"/></svg></button>
         <button aria-label="Cards" className="bills-header-icon" onClick={()=>open('cards')}><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M5 6h22a3 3 0 0 1 3 3v2H2V9a3 3 0 0 1 3-3Zm-3 8h28v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Zm5 6v3h11v-3Z" fillRule="evenodd"/></svg></button>

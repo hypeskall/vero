@@ -7,6 +7,7 @@ import "./new-reference.css";
 import "./mobile-fixes.css";
 import "./october-reference.css";
 import "./motion-reference.css";
+import "./iphone.css";
 
 const inter = Inter({
   subsets: ["latin"],

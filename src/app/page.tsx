@@ -82,7 +82,7 @@ export default function App() {
   if (!mounted) {
     return (
       <MobileFrame>
-        <div className="welcome-screen" aria-label="Loading app" />
+        <div className="welcome-screen" aria-label="Loading app"><strong className="launch-word">Revolut</strong></div>
       </MobileFrame>
     );
   }
@@ -108,7 +108,7 @@ export default function App() {
                   return homeAccount === "bills" ? (
                     <BillsHome onNavigate={handleTabChange} />
                   ) : (
-                    <PersonalHome onNavigate={handleTabChange} />
+                    <PersonalHome welcoming={welcoming} onNavigate={handleTabChange} />
                   );
                 case "credit":
                   return <CreditScreen />;

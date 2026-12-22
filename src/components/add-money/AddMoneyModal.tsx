@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ChevronDown,
@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/OfficialIcons";
 import { useRevolutStore } from "@/store/useRevolutStore";
 import { formatCurrencyAmount } from "@/utils/formatters";
-import { ApplePayLogo } from "@/components/ui/AppleLogo";
-import { ApplePaySheet } from "./ApplePaySheet";
 import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { useClosingScreen } from "@/components/ui/useClosingScreen";
 import { useSheetGesture } from "@/components/ui/useSheetGesture";
@@ -20,15 +18,18 @@ export function AddMoneyModal() {
   const state = useRevolutStore();
   const transition = useClosingScreen(() => state.setAddMoneyOpen(false));
   const gesture = useSheetGesture(transition.close);
-  const [input, setInput] = useState("610");
-  const [appleOpen, setAppleOpen] = useState(false);
-  const [methodsOpen, setMethodsOpen] = useState(false);
-  const [method, setMethod] = useState("Apple Pay");
+  const [input, setInput] = useState("0");
+  const [open, pad] = useState(false);
+  const [picker, show] = useState<"choose" | "review" | null>(null);
+  const cards = state.cards.filter(
+    (c) => !c.archived && !c.isFrozen && c.onlineEnabled !== false,
+  );
+  const current = cards.find((c) => c.id === state.topUpCardId) || cards[0];
   const [operator, setOperator] = useState<string | null>(null);
   const [operand, setOperand] = useState<number | null>(null);
   const [replace, setReplace] = useState(false);
   const [error, setError] = useState("");
-  const overlayOpen = appleOpen || methodsOpen;
+  const overlayOpen = !!picker;
   const backgroundRef = (node: HTMLElement | null) => {
     if (node) node.inert = overlayOpen;
   };
@@ -36,7 +37,10 @@ export function AddMoneyModal() {
   const digit = (value: string) => {
     setError("");
     if (value === ".") {
-      if (!input.includes(".")) setInput(input + ".");
+      if (replace) {
+        setInput("0.");
+        setReplace(false);
+      } else if (!input.includes(".")) setInput(input + ".");
       return;
     }
     if (replace || input === "0") {
@@ -50,7 +54,7 @@ export function AddMoneyModal() {
   };
   const calculate = (next: string) => {
     let result = amount;
-    if (operator && operand !== null) {
+    if (operator && operand !== null && !replace) {
       result =
         operator === "+"
           ? operand + amount
@@ -73,17 +77,26 @@ export function AddMoneyModal() {
     if (state.isAddMoneyOpen) {
       const blood = useRevolutStore
         .getState()
-        .cards.find((card) => card.id === "card-blood" && !card.archived);
+        .cards.find(
+          (card) =>
+            card.id === "card-blood" &&
+            !card.archived &&
+            !card.isFrozen &&
+            card.onlineEnabled !== false,
+        );
       if (blood) useRevolutStore.getState().setTopUpCard(blood.id);
-      setAppleOpen(false);
-      setMethodsOpen(false);
+      show(null);
       setError("");
     }
   }, [state.isAddMoneyOpen]);
   useEffect(() => {
-    if (!state.isAddMoneyOpen || appleOpen || methodsOpen || transition.closing)
-      return;
+    if (!state.isAddMoneyOpen || !!picker || transition.closing) return;
     const handle = (event: KeyboardEvent) => {
+      if (picker) {
+        if (event.key === "Escape") show(null);
+        return;
+      }
+      if (/^[0-9.,]$/.test(event.key)) pad(true);
       if (/^[0-9]$/.test(event.key)) {
         event.preventDefault();
         digit(event.key);
@@ -93,7 +106,10 @@ export function AddMoneyModal() {
       } else if (event.key === "Backspace") {
         event.preventDefault();
         setInput((value) => (value.length > 1 ? value.slice(0, -1) : "0"));
-      } else if (event.key === "Escape") transition.close();
+      } else if (event.key === "Escape") open ? pad(false) : transition.close();
+      else if (event.key === "Enter") pad(false);
+      else if ("+-*/=".includes(event.key))
+        calculate(["+", "−", "×", "÷", "="]["+-*/=".indexOf(event.key)]);
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
@@ -110,8 +126,18 @@ export function AddMoneyModal() {
       aria-modal="true"
       aria-label="Add money"
       className="reference-add-money"
+      data-open={open}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) pad(false);
+      }}
     >
-      {!overlayOpen && <div {...gesture.handle} className="screen-sheet-grab" aria-hidden="true" />}
+      {!overlayOpen && (
+        <div
+          {...gesture.handle}
+          className="screen-sheet-grab"
+          aria-hidden="true"
+        />
+      )}
       <header aria-hidden={overlayOpen} ref={backgroundRef}>
         <button
           className="reference-back"
@@ -137,62 +163,48 @@ export function AddMoneyModal() {
         aria-hidden={overlayOpen}
         ref={backgroundRef}
       >
-        <div className="reference-topup-amount">
+        <button
+          aria-label="Edit amount"
+          className="reference-topup-amount"
+          onClick={() => pad(!open)}
+          style={{ fontSize: Math.min(12, 118 / (input.length + 4)) + "cqw" }}
+        >
           <AnimatedAmount
             value={
               state.activeCurrency === "RON" ? input.replace(".", ",") : input
             }
-            cursor
+            cursor={open}
             placeholder
           />
           <span>{state.accounts[state.activeCurrency].symbol}</span>
-        </div>
-        <button
-          className="reference-method"
-          onClick={() => setMethodsOpen(true)}
-        >
-          {method === "Apple Pay" && (
-            <img
-              className="apple-pay-mark"
-              src="/apple-pay-mark.svg"
-              alt="Apple Pay"
-            />
-          )}
-          <span>
-            {method} · {state.activeCurrency}
-          </span>
+        </button>
+        <button className="reference-method" onClick={() => show("choose")}>
+          {current ? (
+            <>
+              <CardPreview card={current} /> ··{current.last4} ·{" "}
+              {state.activeCurrency}
+            </>
+          ) : (
+            "No active cards"
+          )}{" "}
           <ChevronDown />
         </button>
         <div className="reference-arrival">
-          <p>
-            {error || (
-              <>
-                Arriving <span>· Usually instantly</span>
-              </>
-            )}
-          </p>
+          <p>{error || "Demo · No money will move"}</p>
           <button
             className="reference-pay"
-            aria-label={
-              method === "Apple Pay"
-                ? "Pay with Apple Pay"
-                : "Add money with card"
-            }
-            disabled={!Number.isFinite(amount) || amount <= 0}
-            onClick={() => setAppleOpen(true)}
+            disabled={!current || !amount || amount > 999999999}
+            onClick={() => (operator ? calculate("=") : show("review"))}
           >
-            {method === "Apple Pay" ? (
-              <ApplePayLogo variant="black" />
-            ) : (
-              "Add money"
-            )}
+            {operator ? "Calculate" : "Review top-up"}
           </button>
         </div>
       </div>
       <div
         className="reference-keypad"
-        aria-hidden={overlayOpen}
-        ref={backgroundRef}
+        ref={(el) => {
+          if (el) el.inert = !!picker || !open;
+        }}
       >
         <div className="reference-operators">
           {["+", "−", "×", "÷", "="].map((op) => (
@@ -243,144 +255,208 @@ export function AddMoneyModal() {
         </div>
       </div>
       <AnimatePresence>
-        {methodsOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, pointerEvents: "none" }}
-            className="absolute inset-0 z-[70] bg-black/70 flex items-end"
-          >
-            <motion.section
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 340, damping: 36 }}
-              role="dialog"
-              aria-label="Payment method"
-              className="w-full rounded-t-3xl bg-[#202023] p-6"
-            >
-              <button
-                aria-label="Close payment methods"
-                className="float-right"
-                onClick={() => setMethodsOpen(false)}
-              >
-                <X />
-              </button>
-              <h2 className="text-xl mb-6">Add money with</h2>
-              {["Apple Pay", "Debit card"].map((option) => (
-                <button
-                  className="block w-full p-4 rounded-xl bg-white/10 mb-3 text-left"
-                  key={option}
-                  onClick={() => {
-                    setMethod(option);
-                    setMethodsOpen(false);
-                  }}
-                >
-                  {option}
-                </button>
-              ))}
-            </motion.section>
-          </motion.div>
+        {picker && (
+          <FundingPicker
+            review={picker === "review"}
+            amount={formatCurrencyAmount(amount, state.activeCurrency)}
+            close={() => show(null)}
+            confirm={(id) => {
+              if (picker === "review") {
+                const failure = state.addMoney(
+                  amount,
+                  state.activeCurrency,
+                  "Demo card",
+                  id,
+                );
+                if (failure) setError(failure);
+                else transition.close();
+              }
+              show(null);
+            }}
+          />
         )}
       </AnimatePresence>
-      {method === "Apple Pay" ? (
-        <ApplePaySheet
-          isOpen={appleOpen}
-          onClose={() => setAppleOpen(false)}
-          amount={amount}
-          currency={state.activeCurrency}
-          onSuccess={(cardId) => {
-            setAppleOpen(false);
-            const failure = state.addMoney(
-              amount,
-              state.activeCurrency,
-              method,
-              cardId,
-            );
-            if (failure) setError(failure);
-            else transition.close();
-          }}
-        />
-      ) : (
-        <AnimatePresence>
-          {appleOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, pointerEvents: "none" }}
-              className="transfer-choice-backdrop"
-            >
-              <motion.section
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                exit={{ y: "100%" }}
-                transition={{ type: "spring", stiffness: 340, damping: 36 }}
-                className="transfer-choice"
-                role="dialog"
-                aria-label="Confirm card top-up"
-              >
-                <h2>Review top-up</h2>
-                <p>
-                  {formatCurrencyAmount(amount, state.activeCurrency)} · Debit
-                  card
-                </p>
-                <label>
-                  Card
-                  <select
-                    aria-label="Top-up card"
-                    value={state.topUpCardId}
-                    onChange={(event) => state.setTopUpCard(event.target.value)}
-                  >
-                    {state.cards
-                      .filter((card) => !card.archived)
-                      .map((card) => (
-                        <option
-                          key={card.id}
-                          value={card.id}
-                          disabled={
-                            card.isFrozen || card.onlineEnabled === false
-                          }
-                        >
-                          {card.name} ··{card.last4}
-                          {card.isFrozen
-                            ? " · Frozen"
-                            : card.onlineEnabled === false
-                              ? " · Online payments disabled"
-                              : ""}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                {state.cards.find((c) => c.id === state.topUpCardId) && (
-                  <CardPreview
-                    card={state.cards.find((c) => c.id === state.topUpCardId)!}
-                    details
-                  />
-                )}
-                {error && <p role="alert">{error}</p>}
-                <button
-                  onClick={() => {
-                    const failure = state.addMoney(
-                      amount,
-                      state.activeCurrency,
-                      method,
-                      state.topUpCardId,
-                    );
-                    if (failure) setError(failure);
-                    else {
-                      setAppleOpen(false);
-                      transition.close();
-                    }
-                  }}
-                >
-                  Confirm top-up
-                </button>
-                <button onClick={() => setAppleOpen(false)}>Cancel</button>
-              </motion.section>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      )}
     </motion.section>
+  );
+}
+
+function FundingPicker({
+  review,
+  amount,
+  close,
+  confirm,
+}: {
+  review: boolean;
+  amount: string;
+  close: () => void;
+  confirm: (id: string) => void;
+}) {
+  const { cards, topUpCardId, setTopUpCard } = useRevolutStore();
+  const available = cards.filter(
+    (c) => !c.archived && !c.isFrozen && c.onlineEnabled !== false,
+  );
+  const center = Math.max(
+    0,
+    available.findIndex((c) => c.id === topUpCardId),
+  );
+  const [large, enlarge] = useState(false),
+    [version, restart] = useState(0);
+  const dragging = useRef(false);
+  const start = useRef<number | null>(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const timer = setTimeout(
+      () => {
+        if (!dragging.current) enlarge(true);
+      },
+      reduced ? 0 : 470,
+    );
+    return () => clearTimeout(timer);
+  }, [version, reduced]);
+  const choose = (index: number) => {
+    dragging.current = false;
+    if (available.length)
+      setTopUpCard(available[(index + available.length) % available.length].id);
+    enlarge(false);
+    restart((v) => v + 1);
+  };
+  const offset = useRef(0);
+  return (
+    <motion.div
+      className="funding-layer"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, pointerEvents: "none" }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <motion.section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Funding source"
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ type: "spring", stiffness: 340, damping: 36 }}
+      >
+        <button
+          className="reference-back"
+          aria-label="Close picker"
+          onClick={close}
+        >
+          <X />
+        </button>
+        <p>Demo top-up</p>
+        <h2>{amount}</h2>
+        <div
+          className="funding-stack"
+          data-settled={large}
+          onPointerDown={(e) => {
+            if (!e.isPrimary) return;
+            start.current = e.clientX;
+            offset.current = 0;
+          }}
+          onPointerMove={(e) => {
+            if (start.current === null || !e.isPrimary) return;
+            offset.current = e.clientX - start.current;
+            if (Math.abs(offset.current) > 6) {
+              dragging.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              enlarge(false);
+              e.currentTarget.style.setProperty(
+                "--dx",
+                Math.max(-68, Math.min(68, offset.current * 0.55)) + "px",
+              );
+            }
+          }}
+          onPointerUp={(e) => {
+            if (start.current === null) return;
+            start.current = null;
+            e.currentTarget.style.removeProperty("--dx");
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              choose(
+                center +
+                  (Math.abs(offset.current) > 28
+                    ? -Math.sign(offset.current)
+                    : 0),
+              );
+          }}
+          onPointerCancel={(e) => {
+            start.current = null;
+            e.currentTarget.style.removeProperty("--dx");
+            choose(center);
+          }}
+        >
+          {available.map((card, i) => {
+            const d = (i - center + available.length) % available.length;
+            const side =
+              d === 0
+                ? 0
+                : d === 1
+                  ? 1
+                  : d === available.length - 1
+                    ? -1
+                    : null;
+            return side === null ? null : (
+              <motion.button
+                type="button"
+                key={card.id}
+                aria-label={"Choose " + card.last4}
+                aria-pressed={!side}
+                onClick={() => choose(i)}
+                initial={false}
+                style={{ zIndex: side ? 1 : 2 }}
+                animate={{
+                  x: side * (large ? 22 : 64) + "%",
+                  scale: side ? 0.68 : large ? 1.25 : 1,
+                  opacity: side && large ? 0 : 1,
+                }}
+                transition={{ type: "spring", stiffness: 340, damping: 32 }}
+              >
+                <CardPreview card={card} details />
+              </motion.button>
+            );
+          })}
+        </div>
+        {available.length ? (
+          <>
+            <select
+              aria-label="Top-up card"
+              value={available[center].id}
+              onChange={(e) =>
+                choose(available.findIndex((c) => c.id === e.target.value))
+              }
+            >
+              {cards
+                .filter((c) => !c.archived)
+                .map((c) => (
+                  <option
+                    key={c.id}
+                    disabled={!available.includes(c)}
+                    value={c.id}
+                  >
+                    {c.name} ··{c.last4}
+                    {c.isFrozen
+                      ? " · Frozen"
+                      : c.onlineEnabled === false
+                        ? " · Offline"
+                        : ""}
+                  </option>
+                ))}
+            </select>
+            <p>Practice only · No real payment</p>
+            <button
+              className="reference-pay"
+              onClick={() => confirm(available[center].id)}
+            >
+              {review ? "Add demo funds" : "Use this card"}
+            </button>
+          </>
+        ) : (
+          <p>Enable a card in Wallet first.</p>
+        )}
+      </motion.section>
+    </motion.div>
   );
 }

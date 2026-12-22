@@ -88,7 +88,7 @@ export function TransactionRow({
       <span className="reference-transaction-copy">
         <span>{tx.title}</span>
         <small>
-          {compact
+          Demo · {compact
             ? `${tx.date}, ${tx.timestamp} · ${tx.subtitle}`
             : showDate
               ? `${tx.date}, ${tx.timestamp}`

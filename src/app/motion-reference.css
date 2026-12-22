@@ -154,30 +154,6 @@
   background: #ffffff20;
 }
 
-.reference-card-preview.card-source-art {
-  background-size: 109% auto;
-  background-position: 50% 20.6254%;
-  background-repeat: no-repeat;
-  border: none;
-  aspect-ratio: 867 / 545;
-}
-.reference-card-preview.source-blood {
-  background-image: url("/reference/card-blood-sharp.jpg");
-}
-.reference-card-preview.source-surge {
-  background-image: url("/reference/card-surge-sharp.jpg");
-}
-.reference-card-preview.source-shirt {
-  background-image: url("/reference/card-shirt-frozen.jpg");
-  filter: none;
-  opacity: 1;
-}
-.reference-card-preview.card-source-art > * {
-  visibility: hidden;
-}
-.reference-card-preview.card-source-art > .card-freeze {
-  visibility: visible;
-}
 .reference-card-preview[data-card-id="card-lavender"] {
   background: #d8d0ff;
 }

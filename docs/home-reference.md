@@ -1,3 +1,5 @@
+> Archived notes for earlier builds. The [mobile preview guide](motion-preview.md) describes the current implementation.
+
 # Home reference and asset sources
 
 The personal RON dashboard, Payments, Wallet, transaction history, Add money and Apple Pay confirmation follow the user-supplied iPhone screenshots. The profile image and Revolut glyph are copied unchanged from supplied files. The Bills pocket remains available in Accounts. English replaces French/Romanian interface formatting where applicable. Sizing scales with the content width, with one persistent navigation dock that includes Home. All operations are local simulations; Profile identifies the project as a prototype.
@@ -17,7 +19,7 @@ The supplied images determine layout. Merchant marks without individual supplied
 
 ## Current screenshot and motion research
 
-The newly supplied Payments, Briana chat, amount input, bank-transfer review and transfer-notification screenshots take priority over older design examples. Their six-tab dock includes Credit; initials are dark grey; chats use translucent payment bubbles over a blurred teal/blue horizon. RON uses Romanian separators while labels stay English.
+The newly supplied Payments, person chat, amount input, bank-transfer review and transfer-notification screenshots take priority over older design examples. Their six-tab dock includes Credit; initials are dark grey; chats use translucent payment bubbles over a blurred teal/blue horizon. RON uses Romanian separators while labels stay English.
 
 - [Official Revolut icons package](https://www.npmjs.com/package/@revolut/icons): unchanged glyph paths from version 2.8.0 are vendored into `public/icons/revolut`, with its Apache-2.0 licence. That public package is not proof that every glyph matches the latest native release. Reproduce the import using `scripts/import-revolut-icons.cjs` after extracting the npm package into the ignored `.reference-cache/package` folder.
 - [Revolut design team: Chat / Send money / Send Message](https://dribbble.com/shots/25740532-Chat-Send-money-Send-Message): direction for amount-to-bubble and composer-to-message motion. It does not provide native timings or prove current 2026 parity.

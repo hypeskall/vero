@@ -62,9 +62,9 @@ export function ContactListModal({
       transition={{ type: "spring", stiffness: 340, damping: 34 }}
       className={`${isTabMode ? "reference-payments" : "reference-new-payment"} no-scrollbar`}
     >
-      {isTabMode && <LightRays theme="points" />}
+      {isTabMode && <LightRays theme="mist" />}
       {isTabMode ? (
-        <AppHeader payments />
+        <><AppHeader payments /><button className="offer-tile" onClick={()=>state.setUiPanel("rewards")}>Explore card rewards <span>View offers →</span></button></>
       ) : (
         <>
           <button
@@ -136,7 +136,7 @@ export function ContactListModal({
                 <strong>{contact.name}</strong>
                 <span>
                   {transfer
-                    ? `${transfer.isSender ? "You sent" : "Sent you"} ${formatCurrencyAmount(transfer.amount, transfer.currency, { showDecimalsIfZero: false })}`
+                    ? `${transfer.isSender ? "Demo · You sent" : "Demo · Sent you"} ${formatCurrencyAmount(transfer.amount, transfer.currency, { showDecimalsIfZero: false })}`
                     : "Start a conversation"}
                 </span>
               </span>

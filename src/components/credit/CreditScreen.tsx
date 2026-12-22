@@ -1,4 +1,5 @@
 "use client";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/home/AppHeader";
 import { OfficialIcon } from "@/components/ui/ReferenceIcons";
@@ -28,13 +29,16 @@ const features = [
 ];
 export function CreditScreen() {
   const state = useRevolutStore();
+  const [air, openAir] = useState(false),
+    [query, ask] = useState(""),
+    [reply, answer] = useState("");
   const [quote, setQuote] = useState(false);
   const [amount, setAmount] = useState(5000);
   const [months, setMonths] = useState(12);
   useEffect(() => {
-    state.setScreenOverlayOpen(quote);
+    state.setScreenOverlayOpen(quote || air);
     return () => useRevolutStore.getState().setScreenOverlayOpen(false);
-  }, [quote]);
+  }, [quote, air]);
   const monthlyRate = 0.094 / 12;
   const repayment =
     (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
@@ -42,9 +46,9 @@ export function CreditScreen() {
     <div className="reference-section-root relative flex h-full flex-col">
       <section
         className="reference-credit-screen no-scrollbar"
-        aria-hidden={quote}
+        aria-hidden={quote || air}
         ref={(node) => {
-          if (node) node.inert = quote;
+          if (node) node.inert = quote || air;
         }}
       >
         <LightRays theme="credit" />
@@ -80,6 +84,9 @@ export function CreditScreen() {
               </button>
             ))}
           </section>
+          <button className="offer-tile" onClick={() => openAir(true)}>
+            ✦ Ask AIR <span>Explore the loan calculator</span>
+          </button>
           <p className="product-smallprint">
             Illustrative product information for this local prototype. Rates are
             sample figures, not a credit offer. No application is submitted.
@@ -89,6 +96,69 @@ export function CreditScreen() {
           </p>
         </div>
       </section>
+      <AnimatePresence>
+        {air && (
+          <motion.section
+            role="dialog"
+            aria-label="AIR"
+            className="air-layer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, pointerEvents: "none" }}
+          >
+            <button
+              className="reference-back"
+              aria-label="Close AIR"
+              onClick={() => openAir(false)}
+            >
+              ×
+            </button>
+            <motion.div initial={{ y: 60 }} animate={{ y: 0 }}>
+              <strong>✦ AIR</strong>
+              <h2>What's on your mind?</h2>
+              {reply ? (
+                <p>{reply}</p>
+              ) : (
+                [
+                  "How do I change the term?",
+                  "Can I see a sample payment?",
+                ].map((q) => (
+                  <button className="page-start" key={q} onClick={() => ask(q)}>
+                    {q}
+                  </button>
+                ))
+              )}
+            </motion.div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                answer(
+                  /term|months/i.test(query)
+                    ? "Open Apply now and change the months in the demo calculator."
+                    : /payment|amount/i.test(query)
+                      ? "The calculator shows " +
+                        repayment.toFixed(2) +
+                        " lei per month for " +
+                        months +
+                        " months."
+                      : "This offline demo can explain the term or sample payment.",
+                );
+                ask("");
+              }}
+            >
+              <input
+                aria-label="Ask AIR"
+                placeholder="Ask AIR · local demo"
+                value={query}
+                onChange={(e) => ask(e.target.value)}
+              />
+              <button disabled={!query.trim()} aria-label="Send question">
+                ↑
+              </button>
+            </form>
+          </motion.section>
+        )}
+      </AnimatePresence>
       {quote && (
         <div className="asset-swap-overlay">
           <section

@@ -15,7 +15,8 @@ export function useSheetGesture(onClose: () => void) {
       dragConstraints: { top: 0, bottom: 0 },
       dragElastic: { top: 0.025, bottom: 1 },
       dragTransition: gestureReturn,
-      onDragEnd: (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
+      onDragEnd: (event: globalThis.PointerEvent | MouseEvent | TouchEvent, info: { offset: { y: number }; velocity: { y: number } }) => {
+          if(event.type.endsWith("cancel")) return;
         if (shouldDismissSheet(info.offset.y, info.velocity.y)) onClose();
       },
     },

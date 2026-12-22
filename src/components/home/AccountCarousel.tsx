@@ -51,7 +51,7 @@ export const AccountCarousel: React.FC<AccountCarouselProps> = ({
       tag: 'Personal · RON',
       main: ronParts.main,
       cents: ronParts.cents,
-      sub: 'RO50 REVO 0000 1697 1825 8222',
+      sub: 'RO00 DEMO 0000 0000 0000 0000',
       icon: Landmark,
       color: 'blue' as const,
     },

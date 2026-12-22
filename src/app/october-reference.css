@@ -908,28 +908,6 @@
   border-radius: 3cqw;
   height: 63cqw;
 }
-.card-detail-art [data-card-id="card-blood"] {
-  background: url("/reference/card-blood-reference.jpeg") 50% 20.6% / 110% auto
-    no-repeat;
-}
-.card-detail-art [data-card-id="card-blood"] > * {
-  visibility: hidden;
-}
-.card-detail-art [data-card-id="card-blood"] > .card-freeze {
-  visibility: visible;
-}
-.card-detail-art:has([data-card-id="card-blood"]) .card-display-name,
-.card-detail-art:has([data-card-id="card-blood"]) .card-display-type {
-  visibility: hidden;
-}
-.wallet-map {
-  background: url("/reference/wallet-map-reference.jpeg") 50% 70.8% / 110% auto
-    no-repeat !important;
-}
-.wallet-map > svg,
-.wallet-map-caption {
-  visibility: hidden;
-}
 .card-detail-art .card-wordmark,
 .card-detail-art .card-virtual {
   display: none;
@@ -1277,7 +1255,7 @@
 .points-stay .stay-image {
   aspect-ratio: 389 / 320;
   height: auto;
-  background-image: url("/reference/rewards-editorial.jpeg");
+  background-image: url("/stay.jpg");
   background-size: 243% auto;
   background-position: 14% 26.9%;
 }
@@ -1288,7 +1266,7 @@
   display: none;
 }
 .points-fashion-panel {
-  background-image: url("/reference/rewards-editorial.jpeg");
+  background-image: url("/stay.jpg");
   background-size: 109% auto;
   background-position: 50% 84.6%;
   height: 64cqw;

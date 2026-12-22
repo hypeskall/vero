@@ -263,7 +263,7 @@ async function check() {
     preservedBalance,
     "Migration preserves the saved balance",
   );
-  assert.equal(migrated.revtag, "brianaf13");
+  assert.equal(migrated.revtag, "bea.demo");
   assert.equal(
     migrated.messages.at(-1).text,
     "Lunch",
@@ -329,7 +329,7 @@ async function check() {
     "Sending crypto does not credit cash as a sale",
   );
   assert.equal(store.getState().cryptoActivity[0].value, -1);
-  assert.equal(store.getState().cryptoActivity[0].title, "To Rareș Roman");
+  assert.equal(store.getState().cryptoActivity[0].title, "To Robin Reed");
   assert.ok(store.getState().cryptoActivity[0].units < 0);
   store.getState().setProfileName("  Presentation Person  ");
   assert.equal(store.getState().profileName, "Presentation Person");
@@ -344,7 +344,7 @@ async function check() {
   assert.equal(store.getState().profileName, "Presentation Person");
   assert.equal(store.getState().cryptoActivity.length, savedCryptoHistory);
   assert.equal(store.getState().cryptoActivity[0].title, "RON → MON");
-  assert.equal(store.getState().cryptoActivity[1].title, "To Rareș Roman");
+  assert.equal(store.getState().cryptoActivity[1].title, "To Robin Reed");
   const migrationFixture = JSON.parse(persistedSnapshot);
   const reference = migrationFixture.state.transactions.find(
     (t) => t.id === "reference-carrefour",
@@ -368,7 +368,7 @@ async function check() {
   assert.equal(store.getState().cryptoActivity.length, savedCryptoHistory);
   store.getState().resetToDefaults();
   assert.equal(store.getState().accounts.RON.balance, 1796.46);
-  assert.equal(store.getState().profileName, "Mihai");
+  assert.equal(store.getState().profileName, "Alex Vale");
   assert.equal(store.getState().cryptoActivity.length, 0);
   // A pre-v6 top-up/buy snapshot must recover its missing cash history once.
   const legacy = JSON.parse(saved.get("revolut_simulator_storage_v2"));

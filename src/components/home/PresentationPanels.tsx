@@ -226,7 +226,7 @@ export function PresentationPanels({
       {panel === "notifications" && (
         <>
           <label className="presentation-toggle">
-            Payment notifications
+            Demo payment notifications
             <input
               type="checkbox"
               checked={state.notificationsEnabled}
@@ -300,7 +300,7 @@ export function PresentationPanels({
             >
               <Bell />
               <span>
-                <strong>{item.title}</strong>
+                <strong>Demo · {item.title}</strong>
                 <small>{item.message}</small>
               </span>
               {!item.read && <i />}
@@ -453,7 +453,7 @@ export function PresentationPanels({
           {[
             {
               title: "Adding money",
-              body: "Open Home → Add money, enter an amount, choose Apple Pay and confirm the demo payment.",
+              body: "Open Home → Add money, enter an amount, select a demo card and review the top-up.",
             },
             {
               title: "Transfers",
@@ -555,7 +555,8 @@ export function NotificationToast() {
             dragged.current = true;
             if (timer.current) clearTimeout(timer.current);
           }}
-          onDragEnd={(_, info) => {
+          onDragEnd={(e, info) => {
+ if(e.type.endsWith("cancel")){timer.current=window.setTimeout(()=>setVisible(false),4500);return}
             if (Math.abs(info.offset.x) > 45 || Math.abs(info.velocity.x) > 400)
               dismiss(info.offset.x < 0 || (Math.abs(info.offset.x) < 10 && info.velocity.x < 0) ? "left" : "right");
             else if (info.offset.y < -24 || info.velocity.y < -300) dismiss();
@@ -574,7 +575,7 @@ export function NotificationToast() {
             }}
           >
             <div className="notification-heading">
-              <strong>Revolut</strong>
+              <strong>Revolut · Demo</strong>
               <time>now</time>
             </div>
             <span>

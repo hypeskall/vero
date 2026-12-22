@@ -117,10 +117,10 @@ export const QuickActions: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-[#1C2025] border border-white/[0.04] flex items-center justify-between">
                   <div>
                     <div className="text-[11px] text-neutral-400">Beneficiary</div>
-                    <div className="text-sm font-semibold text-white mt-0.5">Mihai Andrei</div>
+                    <div className="text-sm font-semibold text-white mt-0.5">Alex Vale</div>
                   </div>
                   <button
-                    onClick={() => handleCopy('Mihai Andrei', 'beneficiary')}
+                    onClick={() => handleCopy('Alex Vale', 'beneficiary')}
                     className="p-2 text-neutral-400 hover:text-white"
                   >
                     {copiedField === 'beneficiary' ? (

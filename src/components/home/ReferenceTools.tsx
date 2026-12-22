@@ -346,14 +346,14 @@ export function ReferenceTools({
           </div>
           <motion.div
             className="reference-analytics-main"
-            key={slide}
+            key={period+selectedCurrency+slide}
             initial={{ opacity: 0, x: 15 }}
             animate={{ opacity: 1, x: 0 }}
           >
             <span>
               {slide === 0 ? "Spent" : slide === 1 ? "Income" : "Net cashflow"}
             </span>
-            <div className="analytics-total">
+            {!txs.length&&<small>No demo activity this period</small>}<div className="analytics-total">
               <strong>
                 {money(slide === 0 ? spent : slide === 1 ? income : net)}
               </strong>
@@ -369,10 +369,10 @@ export function ReferenceTools({
               role="img"
               aria-label={`Cumulative ${["spending", "income", "cashflow"][slide]} chart`}
             >
-              <polyline
+              <polyline pathLength="1" className="line-reveal"
                 points={line}
                 fill="none"
-                stroke="#66666a"
+                stroke="#93adff"
                 strokeWidth="1.7"
               />
               <circle cx="0" cy={y(days[0])} r="3.6" fill="#ff516b" />
@@ -402,12 +402,12 @@ export function ReferenceTools({
               <small className={incomeChange >= 0 ? "positive" : "negative"}>
                 {incomeChange >= 0 ? "▲" : "▼"} {money(Math.abs(incomeChange))}
               </small>
-              <div className="analytics-bars">
+              <div className="analytics-bars" key={period+selectedCurrency}>
                 {incomeBars.map((v, i) => (
                   <i
                     key={i}
                     style={{
-                      height: `${v ? (v / Math.max(1, ...incomeBars)) * 100 : 100}%`,
+                      height: `${v ? (v / Math.max(1, ...incomeBars)) * 100 : 0}%`,
                       background: v ? "#548aff" : "#55565c",
                     }}
                   />
@@ -423,12 +423,12 @@ export function ReferenceTools({
               <div className="cashflow-bars">
                 <i
                   style={{
-                    width: `${Math.max(3, (income / Math.max(income, spent, 1)) * 100)}%`,
+                    width: `${Math.max(0, (income / Math.max(income, spent, 1)) * 100)}%`,
                   }}
                 />
                 <i
                   style={{
-                    width: `${Math.max(3, (spent / Math.max(income, spent, 1)) * 100)}%`,
+                    width: `${Math.max(0, (spent / Math.max(income, spent, 1)) * 100)}%`,
                   }}
                 />
               </div>
@@ -458,29 +458,7 @@ export function ReferenceTools({
                 showDecimalsIfZero: false,
               })}
             </strong>
-            <div className="analytics-allocation" aria-label="Asset allocation">
-              <i
-                style={{
-                  width: total ? (cash / total) * 100 + "%" : "100%",
-                  background: "#699cff",
-                }}
-              />
-              <i
-                style={{
-                  width: total
-                    ? (wealth.investments / total) * 100 + "%"
-                    : "0%",
-                  background: "#f88b4c",
-                }}
-              />
-              <i
-                style={{
-                  width: total ? (wealth.crypto / total) * 100 + "%" : "0%",
-                  background: "#b666ef",
-                }}
-              />
-            </div>
-            <small>
+            <div className="assets-ring" key={period+selectedCurrency} aria-label="Asset allocation" style={{background:total?"conic-gradient(#699cff "+cash/total*100+"%,#f88b4c 0 "+(cash+wealth.investments)/total*100+"%,#b666ef 0)":"#fff2"}}/><small>
               <i />
               Cash · {formatCurrencyAmount(cash, "RON")}
             </small>
@@ -514,7 +492,7 @@ export function ReferenceTools({
             </div>
             {summary.moved !== 0 && (
               <div>
-                <span>Exchanges & account moves</span>
+                <span>Moves & excluded activity</span>
                 <strong>{money(summary.moved)}</strong>
               </div>
             )}

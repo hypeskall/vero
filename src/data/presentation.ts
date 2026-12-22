@@ -1,39 +1,30 @@
 import { BankCard, Contact, Transaction } from "@/types";
 
 const friends = [
-  ["briana", "Briana Filip", "BF", "#6998ba", 12, false, "Wed", 2],
-  ["darius", "Darius Gligor", "DG", "#8053ff", 10, true, "Wed", 0],
-  ["rares", "Rareș Roman", "RR", "#ffac00", 1, true, "Tue", 0],
-  ["andrei-durla", "Andrei Durla", "AD", "#66918b", 46, true, "Tue", 0],
-  [
-    "angelica",
-    "ANGELICA ADRIANA BALAJ",
-    "AB",
-    "#c39c7b",
-    22.99,
-    false,
-    "Tue",
-    1,
-  ],
-  ["raisa", "Raisa Sabau", "RS", "#b86f85", 50, false, "7 Sep", 1],
-  ["mihaela", "Mihaela Ioana Laslau", "MI", "#2baef0", 6, false, "1 Sep", 0],
-  ["luca", "Luca Bucurean", "LB", "#22bcc7", 20, false, "16 Aug", 0],
-  ["diana", "Diana Codruta Tipi", "DC", "#6897b9", 820, false, "4 Aug", 0],
+  ["briana", "Bea Frost", "BF", "#6998ba", 12, false, "Wed", 2],
+  ["darius", "Drew Grove", "DG", "#8053ff", 10, true, "Wed", 0],
+  ["rares", "Robin Reed", "RR", "#ffac00", 1, true, "Tue", 0],
+  ["andrei-durla", "Ari Dune", "AD", "#66918b", 46, true, "Tue", 0],
+  ["angelica", "Avery Brook", "AB", "#c39c7b", 22.99, false, "Tue", 1],
+  ["raisa", "Rin Snow", "RS", "#b86f85", 50, false, "7 Sep", 1],
+  ["mihaela", "Mira Lake", "MI", "#2baef0", 6, false, "1 Sep", 0],
+  ["luca", "Leo Birch", "LB", "#22bcc7", 20, false, "16 Aug", 0],
+  ["diana", "Dani Tide", "DC", "#6897b9", 820, false, "4 Aug", 0],
 ] as const;
 
-// Presentation fixtures transcribed from the supplied references. No real account identifiers.
+// Synthetic people and local-only history. Stable IDs preserve saved relationships.
 export const presentationContacts: Contact[] = friends.map(
   ([id, name, initials, avatarColor, amount, isSender, dateLabel, unread]) => ({
     id: `c-${id}`,
     name,
     initials,
-    avatarColor: "#3c374a",
+    avatarColor,
     phone: "",
     iban: "RO00 DEMO 0000 0000 0000 0000",
     unread,
     revtag:
       id === "briana"
-        ? "brianaf13"
+        ? "bea.demo"
         : id === "rares"
           ? undefined
           : `${initials.toLowerCase()}-demo`,
@@ -82,7 +73,7 @@ briana.transfers.unshift(
 briana.messages = [
   {
     id: "reference-message-1",
-    text: "Rareș sent you 699 RON 💸",
+    text: "Coffee on Saturday?",
     isSender: true,
     dateLabel: "25 Sep",
     timeLabel: "11:19",
@@ -98,7 +89,7 @@ briana.messages = [
   },
   {
     id: "reference-message-3",
-    text: "You've just received 500 RON from Roman Rareș 💸",
+    text: "See you there!",
     isSender: true,
     dateLabel: "25 Sep",
     timeLabel: "11:27",
@@ -119,15 +110,45 @@ presentationContacts
     rawDate: Date.UTC(2026, 8, 28, 8, 18),
   });
 
+for (const [i, name] of Array.from(
+  [
+    "Ella Vale",
+    "Ivy West",
+    "River Park",
+    "Theo Lane",
+    "Alex North",
+    "Lara Stone",
+    "Oli Heath",
+    "Nico Wren",
+    "Nova Banks",
+    "Skye Bay",
+    "Ari Finch",
+    "Sol Field",
+  ].entries(),
+)) {
+  presentationContacts.push({
+    id: "demo-" + i,
+    name,
+    initials: name
+      .split(" ")
+      .map((w) => w[0])
+      .join(""),
+    avatarColor: "hsl(" + i * 39 + " 32% 38%)",
+    phone: "",
+    iban: "RO00 DEMO 0000 0000 0000 0000",
+    revtag: "sample" + i,
+    transfers: [],
+  });
+}
 const entries = [
-  ["carrefour", "Carrefour", -8.61, "21:35", "Groceries"],
-  ["briana", "Briana Filip", 12, "21:08", "Transfers"],
-  ["chantia", "Chantia", -22, "21:08", "Shopping"],
-  ["kfc", "Kfc", -19.9, "19:51", "Restaurants"],
+  ["carrefour", "Carrefour", -18.35, "21:35", "Groceries"],
+  ["briana", "Bea Frost", 12, "21:08", "Transfers"],
+  ["chantia", "Chantia", -25.5, "21:08", "Shopping"],
+  ["kfc", "Kfc", -21.4, "19:51", "Restaurants"],
   ["city-market", "City Market", -6.5, "19:08", "Groceries"],
-  ["primaria", "Primaria Oradea", -3, "14:47", "General"],
-  ["nufaru", "Nufaru Nonstop", -10, "10:55", "Groceries"],
-  ["nufaru-small", "Nufaru Nonstop", -2.3, "10:54", "Groceries"],
+  ["primaria", "City Parking", -4, "14:47", "General"],
+  ["nufaru", "Corner Shop", -10, "10:55", "Groceries"],
+  ["nufaru-small", "Corner Shop", -2.3, "10:54", "Groceries"],
 ] as const;
 export const presentationTransactions: Transaction[] = entries.map(
   ([id, title, amount, timestamp, category]) => ({
@@ -138,17 +159,40 @@ export const presentationTransactions: Transaction[] = entries.map(
     category,
     currency: "RON",
     date: "Yesterday",
-    subtitle: amount > 0 ? "Received from Briana" : "Card payment",
+    location: ["carrefour", "kfc"].includes(id)
+      ? "12 Example Plaza · Demo City"
+      : undefined,
+    subtitle: amount > 0 ? "Received from Bea" : "Card payment",
     ...(amount < 0 ? { cardId: "card-blood" } : {}),
     brand: amount > 0 ? "Contact" : title,
     isIncoming: amount > 0,
     status: "completed",
-    rawDate: Date.parse(`2026-09-30T${timestamp}:00+03:00`),
-    ...(amount > 0
-      ? { contactId: "c-briana", contactName: "Briana Filip" }
-      : {}),
+    rawDate:
+      new Date().setHours(
+        ...(timestamp.split(":").map(Number) as [number, number]),
+        0,
+        0,
+      ) - 86400000,
+    ...(amount > 0 ? { contactId: "c-briana", contactName: "Bea Frost" } : {}),
   }),
 );
+
+// Keep the initial account balance fixed. Analytics infers the opening
+// balance from these sample movements, including across month boundaries.
+for (const [i, days] of Array.from(
+  [3, 5, 8, 11, 14, 17, 21, 24, 27, 32, 36].entries(),
+)) {
+  const seed = presentationTransactions[i % 3 === 1 ? 1 : i % 3 === 2 ? 3 : 0];
+  const date = new Date(seed.rawDate);
+  date.setDate(date.getDate() + 1 - days);
+  presentationTransactions.push({
+    ...seed,
+    id: "sample-" + i,
+    amount: seed.amount * (1 + (i % 3)),
+    rawDate: date.getTime(),
+    date: date.toLocaleDateString("en-GB"),
+  });
+}
 
 const cardRows = [
   [
@@ -163,14 +207,7 @@ const cardRows = [
   ["blood", "Online Shopping", "0177", "11/30", "blood_drip", "visa"],
   ["surge", "Surge", "0345", "01/31", "cyan_glow", "mastercard"],
   ["orange", "b", "2470", "01/31", "mclaren", "mastercard"],
-  [
-    "lavender",
-    "Maria · Lavender",
-    "0781",
-    "10/30",
-    "neon_purple",
-    "mastercard",
-  ],
+  ["lavender", "Max · Lavender", "0781", "10/30", "neon_purple", "mastercard"],
   ["shirt", "Shirt Sash", "9349", "01/31", "platinum", "visa"],
 ] as const;
 export const presentationCards: BankCard[] = cardRows.map(

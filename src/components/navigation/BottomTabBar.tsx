@@ -1,4 +1,5 @@
 "use client";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { RevolutLogo } from "@/components/ui/RevolutLogo";
 import {
@@ -19,6 +20,41 @@ export function BottomTabBar({
   onTabChange: (tab: TabId) => void;
   hidden?: boolean;
 }) {
+  const compactTabs = useRef(new Set<TabId>());
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const scene = document.querySelector<HTMLElement>(
+      '[data-tab-scene][data-active="true"]',
+    );
+    const el =
+      scene?.querySelector<HTMLElement>(".reference-header")?.parentElement ??
+      scene?.firstElementChild;
+    if (!el) return;
+    const position = () =>
+      Math.min(
+        Math.max(0, el.scrollTop),
+        Math.max(0, el.scrollHeight - el.clientHeight),
+      );
+    let last = position(),
+      travel = 0;
+    function change(next: boolean) {
+      if (next) compactTabs.current.add(activeTab);
+      else compactTabs.current.delete(activeTab);
+      setCompact(next);
+    }
+    change(last > 12 && compactTabs.current.has(activeTab));
+    const onScroll = () => {
+      const y = position(),
+        delta = y - last;
+      last = y;
+      if (hidden || scene?.closest("[inert]")) return;
+      travel = delta * travel < 0 ? delta : travel + delta;
+      if (y < 12 || travel < -30) change(false);
+      else if (y > 54 && travel > 38) change(true);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [activeTab, hidden]);
   const unread = useRevolutStore((state) =>
     state.contacts.some((contact) => contact.unread),
   );
@@ -35,6 +71,7 @@ export function BottomTabBar({
       aria-label="Main navigation"
       aria-hidden={hidden}
       className="reference-dock"
+      data-compact={compact}
       initial={false}
       animate={{
         y: hidden ? 130 : 0,

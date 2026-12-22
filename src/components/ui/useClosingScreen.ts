@@ -57,7 +57,8 @@ export function useClosingScreen(onClose: () => void, swipeBack = false) {
           width.current = bounds.width;
           dragControls.start(event);
         },
-        onDragEnd: (_: unknown, info: { offset: { x: number }; velocity: { x: number } }) => {
+        onDragEnd: (event: globalThis.PointerEvent | MouseEvent | TouchEvent, info: { offset: { x: number }; velocity: { x: number } }) => {
+          if(event.type.endsWith("cancel")) return;
           const projected = info.offset.x + Math.max(0, info.velocity.x) * 0.18;
           if (info.offset.x > 12 && projected > width.current * 0.34) setClosing(true);
         },

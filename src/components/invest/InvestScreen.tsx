@@ -19,6 +19,9 @@ const popular = [
 ];
 export function InvestScreen() {
   const state = useRevolutStore();
+  const [losers, flip] = useState(false),
+    [events, toggle] = useState(true),
+    [editing, edit] = useState(false);
   const [etfs, setEtfs] = useState(false);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState(false);
@@ -44,37 +47,8 @@ export function InvestScreen() {
           className="reference-product-cta glass-control"
           onClick={() => state.openTrade("NVDA")}
         >
-          Start investing
+          Get Started
         </button>
-        <section className="reference-product-features">
-          {[
-            [
-              "coins",
-              "Invest in the brands you love",
-              "Choose from 4,000+ stocks",
-            ],
-            [
-              "percent",
-              "Save on trading fees",
-              "0% commission trading i.e. no order execution fees within your plan limits. Other fees e.g. FX fees may apply",
-            ],
-            [
-              "lightbulb",
-              "Investing made simple",
-              "From automated strategies to recurring buys, we'll help you invest at your own pace",
-            ],
-          ].map(([icon, title, desc]) => (
-            <button key={title} onClick={() => state.openTrade("NVDA")}>
-              <i>
-                <OfficialIcon name={icon} />
-              </i>
-              <span>
-                <strong>{title}</strong>
-                <small>{desc}</small>
-              </span>
-            </button>
-          ))}
-        </section>
         {search && (
           <input
             className="invest-search"
@@ -201,6 +175,69 @@ export function InvestScreen() {
             ))}
           </div>
         </section>
+        <section className="invest-market-panel">
+          <h2>Top movers</h2>
+          <div className="reference-segment">
+            {["Top gainers", "Top losers"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={losers === !!i}
+                onClick={() => flip(!!i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="invest-popular" key={String(losers)}>
+            {popular
+              .filter(([, v]) =>
+                losers ? v.startsWith("-") : Number(v.replace(",", ".")) > 0,
+              )
+              .sort(
+                (a, b) =>
+                  Math.abs(Number(b[1].replace(",", "."))) -
+                  Math.abs(Number(a[1].replace(",", "."))),
+              )
+              .map(([symbol, v]) => (
+                <button key={symbol} onClick={() => state.openTrade(symbol)}>
+                  <BrandIcon brand={symbol} />
+                  {symbol}
+                  <small className={losers ? "negative" : "positive"}>
+                    {v}%
+                  </small>
+                </button>
+              ))}
+          </div>
+        </section>
+        {events && (
+          <section className="invest-market-panel">
+            <h2>Corporate events</h2>
+            {["AAPL", "NVDA"].map((symbol, i) => (
+              <button
+                className="invest-watch-row"
+                key={symbol}
+                onClick={() => state.openTrade(symbol)}
+              >
+                <BrandIcon brand={symbol} />
+                <span>
+                  {symbol}
+                  <small>
+                    {i ? "Quarterly results" : "Dividend"} · Sample event
+                  </small>
+                </span>
+                <OfficialIcon name="chevron-right" />
+              </button>
+            ))}
+          </section>
+        )}
+        <button className="page-start" onClick={() => edit(!editing)}>
+          {editing ? "Done" : "+ Add widgets"}
+        </button>
+        {editing && (
+          <button className="page-start" onClick={() => toggle(!events)}>
+            {events ? "Hide" : "Show"} corporate events
+          </button>
+        )}
         <p className="product-smallprint">
           Sample market quotes for the prototype. Holdings and account activity
           use your saved balance.

@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  useAnimationControls,
+  useReducedMotion,
+} from "framer-motion";
 import { useRevolutStore } from "@/store/useRevolutStore";
 import { OfficialIcon } from "@/components/ui/ReferenceIcons";
 import { CardPreview } from "./CardPreview";
@@ -25,6 +31,9 @@ export function CardsScreen({
   const [more, setMore] = useState(false);
   const [walletPreview, setWalletPreview] = useState(false);
   const [terminate, setTerminate] = useState(false);
+  const pull = useDragControls();
+  const sheetControls = useAnimationControls();
+  const [raised, raise] = useState(false);
   const carousel = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(390);
   useEffect(() => {
@@ -42,9 +51,16 @@ export function CardsScreen({
   const trackControls = useAnimationControls();
   const card = cards.find((item) => item.id === selectedId) || cards[0];
   const index = cards.findIndex((item) => item.id === card?.id);
-  const trackSpring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 320, damping: 34, mass: 0.8 };
+  const trackSpring = reduced
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 320, damping: 34, mass: 0.8 };
   useEffect(() => {
-    void trackControls.start({ x: width * (0.0415 - Math.max(0, index) * 0.942), transition: reduced ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 34, mass: 0.8 } });
+    void trackControls.start({
+      x: width * (0.0415 - Math.max(0, index) * 0.942),
+      transition: reduced
+        ? { duration: 0 }
+        : { type: "spring", stiffness: 320, damping: 34, mass: 0.8 },
+    });
   }, [index, width, reduced, trackControls]);
   const subscriptionBrands =
     card?.id === "card-blood"
@@ -60,10 +76,18 @@ export function CardsScreen({
       setCopied("Copy unavailable in this browser");
     }
   };
+  const snap = (next: boolean) => {
+    raise(next);
+    void sheetControls.start({
+      y: next ? -width * 0.53 : 0,
+      transition: trackSpring,
+    });
+  };
   if (!card) return <p>No cards yet.</p>;
   const select = (next: number) => {
     const target = cards[Math.max(0, Math.min(cards.length - 1, next))];
     setSelectedId(target.id);
+    snap(false);
     setDetails(false);
     setCopied("");
     setMore(false);
@@ -113,12 +137,29 @@ export function CardsScreen({
           }}
           dragElastic={0.12}
           dragMomentum={false}
-          onDragEnd={(_, info) => {
-            const projected = info.offset.x + info.velocity.x * 0.15;
+          onDragEnd={(ev, info) => {
+            const projected = ev.type.endsWith("cancel")
+              ? 0
+              : info.offset.x + info.velocity.x * 0.15;
             const steps = Math.round(-projected / Math.max(1, width * 0.942));
-            const next = Math.max(0, Math.min(cards.length - 1, index + (steps || (Math.abs(projected) > width * 0.2 ? (projected < 0 ? 1 : -1) : 0))));
+            const next = Math.max(
+              0,
+              Math.min(
+                cards.length - 1,
+                index +
+                  (steps ||
+                    (Math.abs(projected) > width * 0.2
+                      ? projected < 0
+                        ? 1
+                        : -1
+                      : 0)),
+              ),
+            );
             select(next);
-            void trackControls.start({ x: width * (0.0415 - next * 0.942), transition: trackSpring });
+            void trackControls.start({
+              x: width * (0.0415 - next * 0.942),
+              transition: trackSpring,
+            });
           }}
         >
           {cards.map((item, position) => (
@@ -155,7 +196,30 @@ export function CardsScreen({
           <OfficialIcon name="chevron-right" />
         </button>
       </div>
-      <div className="card-bottom-sheet">
+      <motion.div
+        className="card-bottom-sheet"
+        drag="y"
+        dragListener={false}
+        dragControls={pull}
+        dragConstraints={{ top: -width * 0.53, bottom: 0 }}
+        dragMomentum={false}
+        animate={sheetControls}
+        onDragEnd={(e, info) =>
+          snap(
+            !e.type.endsWith("cancel") && Math.abs(info.offset.y) > 20
+              ? info.offset.y < 0
+              : raised,
+          )
+        }
+        transition={trackSpring}
+      >
+        <button
+          className="card-pull"
+          aria-label="Expand card activity"
+          aria-expanded={raised}
+          onPointerDown={(e) => pull.start(e)}
+          onClick={() => snap(!raised)}
+        />
         <div
           className={`card-detail-actions ${card.isFrozen ? "frozen-actions" : ""}`}
         >
@@ -233,7 +297,7 @@ export function CardsScreen({
               className="card-details-fields"
             >
               {[
-                { label: "Card number", value: card.fullNumber },
+                { label: "Demo card number", value: card.fullNumber },
                 { label: "Expiry date", value: card.expiry },
                 { label: "CVV", value: card.cvv },
               ].map((item) => (
@@ -309,25 +373,22 @@ export function CardsScreen({
             See all
           </button>
         </section>
-        {!card.isFrozen && (
-          <button
-            className="add-apple-wallet"
-            onClick={() => setWalletPreview(true)}
-          >
-            <svg viewBox="0 0 32 28" aria-hidden="true">
-              <rect x="1" y="2" width="30" height="24" rx="5" fill="#aaa" />
-              <rect x="3" y="4" width="26" height="12" rx="2" fill="#53b7f8" />
-              <path d="M3 8h26v8H3Z" fill="#ffd85f" />
-              <path d="M3 12h26v7H3Z" fill="#fb826d" />
-              <path
-                d="M2 16h8l6 4 6-4h8v6q0 4-4 4H6q-4 0-4-4Z"
-                fill="#d8b7ad"
-              />
-            </svg>{" "}
-            Add to Apple Wallet
-          </button>
-        )}
-      </div>
+      </motion.div>
+      {!card.isFrozen && (
+        <button
+          className="add-apple-wallet"
+          onClick={() => setWalletPreview(true)}
+        >
+          <svg viewBox="0 0 32 28" aria-hidden="true">
+            <rect x="1" y="2" width="30" height="24" rx="5" fill="#aaa" />
+            <rect x="3" y="4" width="26" height="12" rx="2" fill="#53b7f8" />
+            <path d="M3 8h26v8H3Z" fill="#ffd85f" />
+            <path d="M3 12h26v7H3Z" fill="#fb826d" />
+            <path d="M2 16h8l6 4 6-4h8v6q0 4-4 4H6q-4 0-4-4Z" fill="#d8b7ad" />
+          </svg>{" "}
+          Wallet availability
+        </button>
+      )}
       <AnimatePresence>
         {(walletPreview || terminate) && (
           <motion.div

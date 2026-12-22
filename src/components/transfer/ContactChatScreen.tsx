@@ -1,4 +1,5 @@
 "use client";
+import {LightRays} from "@/components/ui/LightRays";
 import { CurrencyFlag } from "@/components/ui/CurrencyFlag";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -157,7 +158,7 @@ export function ContactChatScreen({
             contact.id,
             amount,
             currency,
-            note || "Sent from Revolut",
+            note || "Demo transfer",
           );
         setProcessing(false);
         if (!result.success) {
@@ -203,13 +204,13 @@ export function ContactChatScreen({
         <BackGlyph />
       </button>
       <div>
-        <h1>{review ? "Review transfer" : live.name}</h1>
+        <h1>{review ? "Review demo transfer" : live.name}</h1>
         {!review && (
           <p>
             {live.revtag
               ? `@${live.revtag}`
               : live.badge === "Salt"
-                ? "Salt Bank"
+                ? live.iban
                 : ""}
           </p>
         )}
@@ -240,13 +241,13 @@ export function ContactChatScreen({
         aria-label={`Chat with ${live.name}`}
       >
         <div
-          className="chat-content"
+          className="chat-content" data-bank={live.badge==="Salt"}
           aria-hidden={stage !== "chat"}
           ref={(node) => {
             if (node) node.inert = stage !== "chat";
           }}
         >
-          {header()}
+          <LightRays theme="chat"/>{header()}
           <div ref={feed} className="chat-feed no-scrollbar">
             {entries.map((entry, index) => {
               const item = entry.item;
@@ -281,7 +282,7 @@ export function ContactChatScreen({
                     >
                       <span className="chat-payment-label">
                         {entry.item.isSender ? <SendGlyph /> : <RequestGlyph />}
-                        {entry.item.isSender ? "You sent" : "You received"}
+                        Demo · {entry.item.isSender ? "You sent" : "You received"}
                       </span>
                       <strong>
                         {formatCurrencyAmount(
@@ -291,7 +292,7 @@ export function ContactChatScreen({
                         )}
                       </strong>
                       {entry.item.isSender && (
-                        <p>{entry.item.note || "Sent from Revolut"}</p>
+                        <p>{entry.item.note || "Demo transfer"}</p>
                       )}
                       <time>{entry.item.timeLabel}</time>
                     </motion.div>
@@ -311,7 +312,7 @@ export function ContactChatScreen({
                       {entry.item.requestedAmount && (
                         <span className="chat-payment-label">
                           <RequestGlyph />
-                          Requested{" "}
+                          Demo · Requested{" "}
                           {formatCurrencyAmount(
                             entry.item.requestedAmount,
                             entry.item.currency || "RON",
@@ -413,7 +414,7 @@ export function ContactChatScreen({
               </button>
               <button onClick={() => setOptionsOpen(false)}>Close</button>
               <p>
-                {live.name} · {live.badge === "Salt" ? "Salt Bank" : "Revolut"}
+                {live.name} · {live.badge === "Salt" ? live.iban : "Revolut"}
               </p>
             </motion.div>
           )}
@@ -450,7 +451,7 @@ export function ContactChatScreen({
               exit={{ y: "100%", opacity: 0 }}
               transition={spring}
             >
-              {header()}
+              <LightRays theme="chat"/>{header()}
               <div className="transfer-input-main">
                 <motion.div
                   className="transfer-amount"
@@ -572,7 +573,7 @@ export function ContactChatScreen({
               key="review"
               role="dialog"
               aria-modal="true"
-              aria-label="Review transfer"
+              aria-label="Review demo transfer"
               className="transfer-review no-scrollbar"
               initial={reduced ? false : { x: "100%" }}
               animate={{ x: 0 }}
@@ -623,7 +624,7 @@ export function ContactChatScreen({
                 </section>
                 <section className="transfer-reference">
                   <div>
-                    <span>Reference</span>
+                    <span>Demo · Reference</span>
                     <button
                       onClick={() => {
                         setStage("amount");
@@ -633,7 +634,7 @@ export function ContactChatScreen({
                       Edit
                     </button>
                   </div>
-                  <p>{note || "Sent from Revolut"}</p>
+                  <p>{note || "Demo transfer"}</p>
                 </section>
                 <section className="transfer-breakdown">
                   <div>

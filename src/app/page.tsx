@@ -1,11 +1,10 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { screenSpring } from "@/components/ui/motion";
 import { useInertRef } from "@/components/ui/useInertRef";
 import { MobileFrame } from "@/components/frame/MobileFrame";
 import { BottomTabBar, TabId } from "@/components/navigation/BottomTabBar";
-import { AuroraBackground } from "@/components/home/AuroraBackground";
 import { AccountsDrawer } from "@/components/home/AccountsDrawer";
 import { AddMoneyModal } from "@/components/add-money/AddMoneyModal";
 import { ContactListModal } from "@/components/transfer/ContactListModal";
@@ -44,6 +43,7 @@ export default function App() {
     homeTool,
     homeAccount,
     uiPanel,
+    panelParents,
     walletOpen,
     isAccountsDrawerOpen,
     screenOverlayOpen,
@@ -61,7 +61,7 @@ export default function App() {
     !!uiPanel ||
     walletOpen ||
     isAccountsDrawerOpen;
-  const isModalActive = isGlobalModalActive || !!homeTool;
+
   const localBillsTool = activeTab === "home" && homeAccount === "bills";
   const mainBlocked =
     isGlobalModalActive || (!!homeTool && !localBillsTool) || welcoming;
@@ -89,13 +89,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user" transition={screenSpring}>
       <MobileFrame>
-        {/* Dynamic Animated Aurora Glow (Active in background) */}
-        <AuroraBackground colorVariant="blue" />
-        {/* Page content remains mounted to preserve scroll and prevent empty frames. */}
-        <motion.main
-          initial={false}
-          animate={{ scale: isGlobalModalActive || (homeTool && homeTool !== "more") ? 0.97 : 1, y: isGlobalModalActive || (homeTool && homeTool !== "more") ? 6 : 0, borderRadius: isGlobalModalActive || (homeTool && homeTool !== "more") ? 24 : 0 }}
-          transition={screenSpring}
+        <main
           aria-hidden={mainBlocked}
           ref={mainRef}
           className="flex-1 flex flex-col w-full h-full relative overflow-hidden z-10"
@@ -123,15 +117,17 @@ export default function App() {
               }
             }}
           />
-        </motion.main>
-        {/* 1. PERSISTENT FLOATING LIQUID GLASS DOCK:
-          Hides smoothly when in a chat or full-screen modal
-      */}
+        </main>
+        {/* Keep the dock in place behind full-screen panels. */}
         <BottomTabBar
           activeTab={activeTab}
+          blocked={mainBlocked}
           onTabChange={handleTabChange}
           hidden={
-            (isModalActive && homeTool !== "more") ||
+            isAccountsDrawerOpen ||
+            isGodModeOpen ||
+            appearanceOpen ||
+            !!selectedTransactionDetail ||
             screenOverlayOpen ||
             welcoming
           }
@@ -139,7 +135,7 @@ export default function App() {
         {/* Global Bottom Sheets & Modals */}
         <AccountsDrawer onCredit={() => handleTabChange("credit")} />
         {isAddMoneyOpen && <AddMoneyModal />}
-        {isTransferOpen && !selectedContactForTransfer && <ContactListModal />}
+        {isTransferOpen && <ContactListModal covered={!!selectedContactForTransfer || (!!uiPanel && uiPanel !== "profile")} />}
         {selectedContactForTransfer && (
           <ContactChatScreen
             key={selectedContactForTransfer.id}
@@ -163,7 +159,21 @@ export default function App() {
           />
         )}
         {walletOpen && <ReferenceWallet />}
-        {uiPanel && <PresentationPanels key={uiPanel} panel={uiPanel} />}
+        {uiPanel && [...panelParents, uiPanel].map((panel, index) => {
+          const covered = index < panelParents.length ||
+            (panel === "profile" && (isTransferOpen || walletOpen));
+          return (
+            <div
+              key={panel}
+              className="absolute inset-0 pointer-events-none [&>*]:pointer-events-auto"
+              style={{ zIndex: panel === "profile" ? 55 : 85 + index }}
+              aria-hidden={covered}
+              ref={(node) => { if (node) node.inert = covered; }}
+            >
+              <PresentationPanels panel={panel} />
+            </div>
+          );
+        })}
         <NotificationToast />
         <AnimatePresence>
           {welcoming && <WelcomeScreen onDone={finishWelcome} />}

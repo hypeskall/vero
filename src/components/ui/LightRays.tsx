@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useRevolutStore } from "@/store/useRevolutStore";
 
 type Beam = [number, number, number, number, number, number, number, number];
@@ -34,18 +34,17 @@ const paths: Record<string, Beam[]> = {
 export function LightRays({ theme = "home" }: { theme?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const palette = useRevolutStore((s) => s.lightPalette);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = ref.current!,
       ctx = canvas.getContext("2d");
     if (!ctx) return;
     const mode = window.matchMedia("(prefers-reduced-motion: reduce)");
     const scene = canvas.closest("[data-tab-scene]");
-    const root = canvas.closest("main");
     let frame = 0,
       last = -100,
       visible = true;
     const draw = (time: number) => {
-      if (!mode.matches && !root?.inert) frame = requestAnimationFrame(draw);
+      if (!mode.matches) frame = requestAnimationFrame(draw);
       if (time - last < 31 && !mode.matches) return;
       last = time;
       const t = mode.matches ? 0.35 : time / 8000;
@@ -143,8 +142,7 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
       if (
         !visible ||
         document.hidden ||
-        scene?.getAttribute("aria-hidden") === "true" ||
-        (root?.inert && last !== -100)
+        scene?.getAttribute("aria-hidden") === "true"
       )
         return;
       last = -100;
@@ -156,12 +154,10 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
     });
     obs.observe(canvas);
     const changes = new MutationObserver(update);
-    for (const el of [scene, root])
-      if (el)
-        changes.observe(el, {
-          attributes: true,
-          attributeFilter: ["aria-hidden", "inert"],
-        });
+    if (scene) changes.observe(scene, {
+      attributes: true,
+      attributeFilter: ["aria-hidden"],
+    });
     document.addEventListener("visibilitychange", update);
     mode.addEventListener("change", update);
     update();

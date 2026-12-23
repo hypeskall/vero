@@ -5,9 +5,9 @@ import type { PointerEvent } from "react";
 import { gestureReturn } from "./motion";
 import { useInertRef } from "./useInertRef";
 
-export function useClosingScreen(onClose: () => void, swipeBack = false) {
+export function useClosingScreen(onClose: () => void, swipeBack = false, covered = false) {
   const [closing, setClosing] = useState(false);
-  const inertRef = useInertRef(closing);
+  const inertRef = useInertRef(closing || covered);
   const handler = useRef(onClose);
   handler.current = onClose;
   const completed = useRef(false);
@@ -63,7 +63,7 @@ export function useClosingScreen(onClose: () => void, swipeBack = false) {
           if (info.offset.x > 12 && projected > width.current * 0.34) setClosing(true);
         },
       } : {}),
-      "aria-hidden": closing,
+      "aria-hidden": closing || covered,
       ref: inertRef,
     },
   };

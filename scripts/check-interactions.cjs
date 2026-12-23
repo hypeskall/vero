@@ -131,6 +131,12 @@ const { chromium } = require("playwright");
     const tabs = await navigation.getByRole("button").all();
     for (const tab of tabs.slice(1)) {
       await tab.click();
+      const visibleScenes = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-tab-scene]")]
+          .filter((node) => getComputedStyle(node).visibility === "visible")
+          .map((node) => [node.dataset.active, getComputedStyle(node).opacity]),
+      );
+      assert.deepEqual(visibleScenes, [["true", "1"]]);
       await page.waitForFunction(() => {
         const scenes = [...document.querySelectorAll("[data-tab-scene]")];
         return scenes.every(
@@ -196,6 +202,23 @@ const { chromium } = require("playwright");
       await unlock();
       await settle();
     }
+    const base = await main.boundingBox();
+    const restingDock = await dock.boundingBox();
+    await tap("Profile");
+    await settle();
+    assert.deepEqual(await main.boundingBox(), base);
+    assert.deepEqual(await dock.boundingBox(), restingDock);
+    await tap("Upgrade");
+    await settle();
+    await tap("Close plan");
+    await page.locator(".plan-screen").waitFor({ state: "detached" });
+    await page.getByRole("button", { name: "Close profile" }).waitFor();
+    assert.equal(await main.evaluate((node) => node.inert), true);
+    await tap("Close profile");
+    await unlock();
+    assert.deepEqual(await main.boundingBox(), base);
+    assert.deepEqual(await dock.boundingBox(), restingDock);
+    console.log("PASS stable background and dock on nested profile exits");
     await tap("Analytics");
     await page.getByLabel("Analytics account").selectOption("GBP");
     await page.getByText("No demo activity this period").waitFor();
@@ -235,6 +258,15 @@ const { chromium } = require("playwright");
     );
     await tap("Payments");
     await settle();
+    await tap("New payment");
+    const recipients = page.getByLabel("Search payment recipients");
+    await recipients.fill("Robin");
+    await page.locator(".reference-new-payment .reference-contact").first().tap();
+    await tap("Back to payments");
+    await page.locator(".reference-chat").waitFor({ state: "detached" });
+    assert.equal(await recipients.inputValue(), "Robin");
+    await tap("Close new payment");
+    await unlock();
     for (const name of ["Robin Reed", "Bea Frost"]) {
       await page
         .locator(".reference-contact")

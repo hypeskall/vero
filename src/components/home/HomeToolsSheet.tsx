@@ -56,7 +56,7 @@ export const HomeToolsSheet: React.FC<HomeToolsSheetProps> = ({
   const openTool = (action: () => void) => {
     sound.playKeypadClick();
     onClose();
-    window.setTimeout(action, 120);
+    action();
   };
   if (tool === "details")
     return <AccountDetails currency={activeCurrency} onClose={onClose} />;

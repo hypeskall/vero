@@ -60,7 +60,10 @@ interface RevolutState {
     | null;
   jointBalance: number;
   moveJointMoney: (amount: number, withdraw: boolean) => string | null;
+  panelParents: NonNullable<RevolutState["uiPanel"]>[];
   setUiPanel: (panel: RevolutState["uiPanel"]) => void;
+  pushPanel: (panel: NonNullable<RevolutState["uiPanel"]>) => void;
+  backPanel: () => void;
   activityCardId: string | null;
   setActivityCardId: (id: string | null) => void;
   walletOpen: boolean;
@@ -641,7 +644,19 @@ export const useRevolutStore = create<RevolutState>()(
           `${selectedPlan} selected for this prototype.`,
         );
       },
-      setUiPanel: (uiPanel) => set({ uiPanel, activityCardId: null }),
+      // Navigation history is transient. A direct open starts a new stack.
+      panelParents: [],
+      setUiPanel: (uiPanel) => set({ uiPanel, panelParents: [], activityCardId: null }),
+      pushPanel: (uiPanel) => set((state) => ({
+        uiPanel,
+        panelParents: state.uiPanel ? [...state.panelParents, state.uiPanel] : [],
+        activityCardId: null,
+      })),
+      backPanel: () => set(({ panelParents }) => ({
+        uiPanel: panelParents.at(-1) ?? null,
+        panelParents: panelParents.slice(0, -1),
+        activityCardId: null,
+      })),
       activityCardId: null,
       setActivityCardId: (activityCardId) => set({ activityCardId }),
       walletOpen: false,

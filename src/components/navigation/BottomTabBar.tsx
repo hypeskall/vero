@@ -15,10 +15,12 @@ export function BottomTabBar({
   activeTab,
   onTabChange,
   hidden = false,
+  blocked = false,
 }: {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
   hidden?: boolean;
+  blocked?: boolean;
 }) {
   const compactTabs = useRef(new Set<TabId>());
   const [compact, setCompact] = useState(false);
@@ -69,14 +71,14 @@ export function BottomTabBar({
   return (
     <motion.nav
       aria-label="Main navigation"
-      aria-hidden={hidden}
+      aria-hidden={hidden || blocked}
       className="reference-dock"
       data-compact={compact}
       initial={false}
       animate={{
         y: hidden ? 130 : 0,
         opacity: hidden ? 0 : 1,
-        pointerEvents: hidden ? "none" : "auto",
+        pointerEvents: hidden || blocked ? "none" : "auto",
       }}
       transition={{ type: "spring", stiffness: 400, damping: 35 }}
     >
@@ -86,7 +88,7 @@ export function BottomTabBar({
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
           aria-label={label}
           aria-current={id === activeTab ? "page" : undefined}
-          tabIndex={hidden ? -1 : 0}
+          tabIndex={hidden || blocked ? -1 : 0}
           key={id}
           onClick={() => onTabChange(id)}
         >

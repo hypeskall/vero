@@ -353,18 +353,7 @@ export function PersonalHome({
                       </div>
                       <button
                         className="reference-iban"
-                        onClick={(e) => {
-                          const box =
-                            e.currentTarget.closest<HTMLElement>(".app-phone")!;
-                          const origin =
-                            e.currentTarget.getBoundingClientRect();
-                          box.style.setProperty("--origin-x", "50%");
-                          box.style.setProperty(
-                            "--origin-y",
-                            origin.top - box.getBoundingClientRect().top + "px",
-                          );
-                          state.setHomeTool("details");
-                        }}
+                        onClick={() => state.setHomeTool("details")}
                       >
                         <BankGlyph />
                         <span>{presentationIban}</span>
@@ -435,27 +424,7 @@ export function PersonalHome({
                           key={label}
                           aria-label={label}
                           data-home-more={label === "More" ? "true" : undefined}
-                          onClick={(e) => {
-                            const r = e.currentTarget
-                                .querySelector("i")!
-                                .getBoundingClientRect(),
-                              box = e.currentTarget
-                                .closest(".app-phone")!
-                                .getBoundingClientRect();
-                            const el =
-                              e.currentTarget.closest<HTMLElement>(
-                                ".app-phone",
-                              )!;
-                            el.style.setProperty(
-                              "--origin-x",
-                              r.left + r.width / 2 - box.left + "px",
-                            );
-                            el.style.setProperty(
-                              "--origin-y",
-                              r.top + r.height / 2 - box.top + "px",
-                            );
-                            action();
-                          }}
+                          onClick={action}
                         >
                           <i>
                             <Icon />

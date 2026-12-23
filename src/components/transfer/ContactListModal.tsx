@@ -22,13 +22,15 @@ import { useClosingScreen } from "@/components/ui/useClosingScreen";
 
 export function ContactListModal({
   isTabMode = false,
+  covered = false,
 }: {
   isTabMode?: boolean;
+  covered?: boolean;
 }) {
   const state = useRevolutStore();
   const [query, setQuery] = useState("");
   const [paymentType, setPaymentType] = useState("Revolut");
-  const closing = useClosingScreen(() => state.setTransferOpen(false), !isTabMode);
+  const closing = useClosingScreen(() => state.setTransferOpen(false), !isTabMode, covered);
   if (!isTabMode && !state.isTransferOpen && !state.selectedContactForTransfer)
     return null;
   const contacts = state.contacts.filter((contact) =>

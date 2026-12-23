@@ -27,7 +27,7 @@ export function PresentationPanels({
   panel: NonNullable<ReturnType<typeof useRevolutStore.getState>["uiPanel"]>;
 }) {
   const state = useRevolutStore();
-  const transition = useClosingScreen(() => state.setUiPanel(null), true);
+  const transition = useClosingScreen(state.backPanel, true);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("100");
   const [message, setMessage] = useState("");
@@ -214,7 +214,7 @@ export function PresentationPanels({
           </button>
           <button
             className="presentation-notification"
-            onClick={() => state.setUiPanel("joint")}
+            onClick={() => state.pushPanel("joint")}
           >
             <span>
               Joint account<small>Maria · RON</small>
@@ -295,7 +295,7 @@ export function PresentationPanels({
               key={item.id}
               onClick={() => {
                 state.markNotificationsRead();
-                state.setUiPanel("activity");
+                state.pushPanel("activity");
               }}
             >
               <Bell />

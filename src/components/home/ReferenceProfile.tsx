@@ -11,7 +11,7 @@ import { useSheetGesture } from "@/components/ui/useSheetGesture";
 
 export function ReferenceProfile() {
   const state = useRevolutStore();
-  const transition = useClosingScreen(() => state.setUiPanel(null));
+  const transition = useClosingScreen(state.backPanel);
   const gesture = useSheetGesture(transition.close);
   const [page, setPage] = useState<string | null>(null);
   const [promo, setPromo] = useState(true);
@@ -54,7 +54,6 @@ export function ReferenceProfile() {
       icon: "chat",
       count: unreadChats,
       action: () => {
-        state.setUiPanel(null);
         state.setTransferOpen(true);
       },
     },
@@ -62,7 +61,7 @@ export function ReferenceProfile() {
       title: "Inbox",
       icon: "megaphone",
       count: unread,
-      action: () => state.setUiPanel("notifications"),
+      action: () => state.pushPanel("notifications"),
     },
     {
       title: "Personal info",
@@ -78,17 +77,17 @@ export function ReferenceProfile() {
     {
       title: "Notifications",
       icon: "bell",
-      action: () => state.setUiPanel("notifications"),
+      action: () => state.pushPanel("notifications"),
     },
     {
       title: "Scheduled payments",
       icon: "calendar",
-      action: () => state.setUiPanel("scheduled"),
+      action: () => state.pushPanel("scheduled"),
     },
     {
       title: "Help",
       icon: "question-outline",
-      action: () => state.setUiPanel("help"),
+      action: () => state.pushPanel("help"),
     },
     {
       title: "Local profile",
@@ -122,7 +121,7 @@ export function ReferenceProfile() {
         {!page && (
           <button
             className="profile-upgrade glass-control"
-            onClick={() => state.setUiPanel("plan")}
+            onClick={() => state.pushPanel("plan")}
           >
             <OfficialIcon name="premium" />
             Upgrade
@@ -145,7 +144,7 @@ export function ReferenceProfile() {
           </div>
           <button
             className="reference-profile-plan"
-            onClick={() => state.setUiPanel("plan")}
+            onClick={() => state.pushPanel("plan")}
           >
             <span>
               <strong>{state.selectedPlan}</strong>
@@ -159,7 +158,7 @@ export function ReferenceProfile() {
             <section className="plan-showcase">
               <button onClick={() => setPromo(false)} aria-label="Dismiss Premium">×</button>
               <p>Explore Premium and discover your plan benefits</p>
-              <button onClick={() => state.setUiPanel("plan")}>View Premium</button>
+              <button onClick={() => state.pushPanel("plan")}>View Premium</button>
               <i aria-hidden="true">Revolut</i>
             </section>
           )}
@@ -273,7 +272,6 @@ export function ReferenceProfile() {
               <button
                 className="profile-detail-row"
                 onClick={() => {
-                  state.setUiPanel(null);
                   state.setWalletOpen(true);
                 }}
               >

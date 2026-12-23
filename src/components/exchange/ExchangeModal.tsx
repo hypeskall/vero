@@ -61,9 +61,8 @@ export const ExchangeModal = () => {
     <motion.section
       {...closing.props}
       onAnimationComplete={closing.finish}
-      style={{transformOrigin:"var(--origin-x,50%) var(--origin-y,50%)"}}
- initial={{ scale:.14,opacity:0,borderRadius:55 }}
- animate={closing.closing?{scale:.14,opacity:0,borderRadius:55}:{scale:1,opacity:1,borderRadius:0}}
+      initial={{ x: "100%" }}
+      animate={{ x: closing.closing ? "100%" : 0 }}
       transition={{ type: "spring", damping: 34, stiffness: 340 }}
       className="move-screen"
       role="dialog"

@@ -26,7 +26,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
       aria-label="Welcome"
     >
       <LightRays theme="welcome" />
-      <strong className="launch-word">Revolut</strong>
+      <strong className="launch-word">Revo Demo</strong>
       <div className="launch-spark" aria-hidden="true">
         ✦
       </div>

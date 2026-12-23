@@ -59,7 +59,7 @@ export function DeviceSettings() {
 export function LocalProfile() {
   const [problem, setProblem] = useState("");
   const [ready, setReady] = useState<ReturnType<typeof parseProfile>>();
-  const personal = useRevolutStore((s) => !!s.localProfile);
+  const personal = useRevolutStore.persist.getOptions().name === personalKey;
   const saved = hasLocalProfile();
   function switchProfile(on: boolean) {
     try {

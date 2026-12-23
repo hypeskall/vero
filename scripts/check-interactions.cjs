@@ -17,7 +17,7 @@ const { chromium } = require("playwright");
     });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(
-      process.env.INTERACTION_TEST_URL || "http://localhost:3001",
+      new URL("/?sample=1",process.env.INTERACTION_TEST_URL || "http://localhost:3001").href,
     );
     await page
       .locator(".welcome-screen")

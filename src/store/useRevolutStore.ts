@@ -259,6 +259,24 @@ function isPersonalStorage() {
   return hasLocalProfile() && localStorage.getItem(modeKey) === "yes";
 }
 
+// Use a separate key so earlier sessions and manually imported profiles stay intact.
+function releaseDefaults() {
+  if (typeof window === "undefined" || isPersonalStorage() ||
+      new URLSearchParams(location.search).get("sample") === "1") return null;
+  const {parseProfile} = require("@/utils/localProfile") as typeof import("@/utils/localProfile");
+  const {balance,...profile} = parseProfile(JSON.stringify(require("@/data/public-demo.json")));
+  return {
+    ...profile,
+    accounts: {
+      RON: {...DEFAULT_ACCOUNTS.RON,balance},
+      EUR: {...DEFAULT_ACCOUNTS.EUR,balance:0},
+      USD: {...DEFAULT_ACCOUNTS.USD,balance:0},
+      GBP: {...DEFAULT_ACCOUNTS.GBP,balance:0},
+    },
+    revPoints:0, jointBalance:0, billsBalance:0,
+  };
+}
+const defaults = releaseDefaults();
 export const useRevolutStore = create<RevolutState>()(
   persist(
     (set, get) => ({
@@ -1331,12 +1349,14 @@ export const useRevolutStore = create<RevolutState>()(
           profileName: "Alex Vale",
           topUpCardId: "card-blood",
           rates: DEFAULT_RATES,
+          ...defaults,
         });
       },
+      ...defaults,
     }),
     {
       // Each profile owns its ledger, chats, reminders and settings.
-      name: isPersonalStorage() ? personalKey : "revolut_simulator_storage_v2",
+      name: isPersonalStorage() ? personalKey : defaults ? "public-demo-v1" : "revolut_simulator_storage_v2",
       version: 7,
       migrate: (persisted, version) => {
         const old = persisted as Partial<RevolutState>;

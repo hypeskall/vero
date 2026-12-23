@@ -1,6 +1,6 @@
 {
-  "name": "Revolut",
-  "short_name": "Revolut",
+  "name": "Revo Demo",
+  "short_name": "Revo Demo",
   "description": "Interactive demo with fictional balances and transactions",
   "start_url": "/",
   "display": "standalone",

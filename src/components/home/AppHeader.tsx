@@ -25,13 +25,12 @@ export function AppHeader({
   const state = useRevolutStore();
   const header = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const secretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const secretOpened = useRef(false);
-  const cancelSecret = () => {
-    if (secretTimer.current) clearTimeout(secretTimer.current);
-    secretTimer.current = null;
+  const pressedAt = useRef<number | null>(null);
+  const longPress = useRef(false);
+  const cancelPress = () => {
+    pressedAt.current = null;
+    longPress.current = false;
   };
-  useEffect(() => cancelSecret, []);
   useEffect(() => {
     const parent = header.current?.parentElement;
     if (!parent) return;
@@ -51,20 +50,26 @@ export function AppHeader({
       <button
         aria-label="Profile"
         className="reference-avatar"
-        onPointerDown={() => {
-          cancelSecret();
-          secretOpened.current = false;
-          secretTimer.current = setTimeout(() => {
-            secretOpened.current = true;
-            state.setGodModeOpen(true);
-          }, 900);
+        onPointerDown={(event) => {
+          cancelPress();
+          if (event.isPrimary && event.button === 0) pressedAt.current = event.timeStamp;
         }}
-        onPointerUp={cancelSecret}
-        onPointerCancel={cancelSecret}
-        onPointerLeave={cancelSecret}
+        onPointerUp={(event) => {
+          longPress.current = pressedAt.current !== null && event.timeStamp - pressedAt.current >= 900;
+          pressedAt.current = null;
+        }}
+        onPointerCancel={cancelPress}
+        onPointerLeave={() => {
+          if (pressedAt.current !== null) cancelPress();
+        }}
         onContextMenu={(event) => event.preventDefault()}
-        onClick={() => {
-          if (secretOpened.current) { secretOpened.current = false; return; }
+        onClick={(event) => {
+          // Wait for the initiating tap to finish before adding a backdrop beneath it.
+          if (event.detail > 0 && longPress.current) {
+            cancelPress();
+            state.setGodModeOpen(true);
+            return;
+          }
           state.setUiPanel("profile");
         }}
       >

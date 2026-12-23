@@ -397,10 +397,14 @@ const { chromium } = require("playwright");
     await unlock();
     await settle();
     assert.match(await home.innerText(), /Example shop/);
-    await page
-      .getByRole("button", { name: "Profile", exact: true })
-      .first()
-      .click({ delay: 1000 });
+    const avatar = await page.getByRole("button", { name: "Profile", exact: true }).boundingBox();
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{x: avatar.x + avatar.width / 2, y: avatar.y + avatar.height / 2}],
+    });
+    await page.waitForTimeout(1000);
+    await session.send("Input.dispatchTouchEvent", {type:"touchEnd",touchPoints:[]});
+    await settle();
     await tap("Close simulator controls");
     await settle();
     await settings("Local profile");

@@ -94,6 +94,7 @@ export function CardsScreen({
   };
   return (
     <section
+      data-selected-card={card.id}
       className={`card-detail-content no-scrollbar card-background-${card.theme}`}
     >
       <header>
@@ -123,7 +124,7 @@ export function CardsScreen({
       >
         <motion.div
           className="card-carousel-track"
-          initial={false}
+          initial={{ x: width * (0.0415 - index * 0.942) }}
           animate={trackControls}
           transition={
             reduced
@@ -171,7 +172,7 @@ export function CardsScreen({
               <CardPreview card={item} details />
               <span className="card-display-name">{item.name}</span>
               <span className="card-display-type">
-                {item.type === "physical" ? "Physical" : "Virtual"}
+                {item.type === "physical" ? "Physical" : item.type === "disposable" ? "Disposable" : "Virtual"}
               </span>
             </div>
           ))}
@@ -339,7 +340,7 @@ export function CardsScreen({
               )}
             </span>
             <span>
-              <strong>Subscriptions</strong>
+              <strong>{subscriptionBrands.length} {subscriptionBrands.length === 1 ? "subscription" : "subscriptions"}</strong>
               <small>Manage upcoming payments</small>
             </span>
             <OfficialIcon name="chevron-right" />
@@ -373,22 +374,23 @@ export function CardsScreen({
             See all
           </button>
         </section>
+
+        {!card.isFrozen && (
+          <button
+            className="add-apple-wallet"
+            onClick={() => setWalletPreview(true)}
+          >
+            <svg viewBox="0 0 32 28" aria-hidden="true">
+              <rect x="1" y="2" width="30" height="24" rx="5" fill="#aaa" />
+              <rect x="3" y="4" width="26" height="12" rx="2" fill="#53b7f8" />
+              <path d="M3 8h26v8H3Z" fill="#ffd85f" />
+              <path d="M3 12h26v7H3Z" fill="#fb826d" />
+              <path d="M2 16h8l6 4 6-4h8v6q0 4-4 4H6q-4 0-4-4Z" fill="#d8b7ad" />
+            </svg>{" "}
+            Wallet availability
+          </button>
+        )}
       </motion.div>
-      {!card.isFrozen && (
-        <button
-          className="add-apple-wallet"
-          onClick={() => setWalletPreview(true)}
-        >
-          <svg viewBox="0 0 32 28" aria-hidden="true">
-            <rect x="1" y="2" width="30" height="24" rx="5" fill="#aaa" />
-            <rect x="3" y="4" width="26" height="12" rx="2" fill="#53b7f8" />
-            <path d="M3 8h26v8H3Z" fill="#ffd85f" />
-            <path d="M3 12h26v7H3Z" fill="#fb826d" />
-            <path d="M2 16h8l6 4 6-4h8v6q0 4-4 4H6q-4 0-4-4Z" fill="#d8b7ad" />
-          </svg>{" "}
-          Wallet availability
-        </button>
-      )}
       <AnimatePresence>
         {(walletPreview || terminate) && (
           <motion.div

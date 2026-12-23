@@ -241,6 +241,10 @@ const { chromium } = require("playwright");
     await tap("Wallet & Cards");
     await page.locator(".reference-wallet-row").nth(2).tap();
     await settle();
+    const selectedCard = page.locator('.card-detail-art[aria-hidden="false"] [data-card-id]');
+    assert.equal(await selectedCard.getAttribute("data-card-id"), "card-blood");
+    const box = await selectedCard.boundingBox();
+    assert.ok(Math.abs(box.x + box.width / 2 - page.viewportSize().width / 2) < 2);
     await drag(270, 252, -158, 2);
     assert.equal(
       await page
@@ -429,7 +433,8 @@ const { chromium } = require("playwright");
     await tap("Set up demo passkey");
     await page.getByText("Disable startup check").waitFor();
     await page.reload();
-    await tap("Continue with passkey");
+    await page.getByText("Waiting for device…").waitFor({ state: "hidden" });
+    assert.equal(await page.getByText("Try passkey again").count(), 0);
     await page.locator(".welcome-screen").waitFor({ state: "hidden" });
     await unlock();
     console.log(

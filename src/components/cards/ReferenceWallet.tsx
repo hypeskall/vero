@@ -79,7 +79,7 @@ export function ReferenceWallet() {
             </span>
           </button>
         </div>
-        <button className="offer-tile" onClick={()=>{state.setWalletOpen(false);state.setUiPanel("plan")}}>Your plan <span>Explore benefits →</span></button><button
+        <button
           className="reference-map wallet-map"
           aria-label="View sample ATM locations"
           onClick={() => setMapOpen(true)}
@@ -117,6 +117,15 @@ export function ReferenceWallet() {
           }}
         >
           Reactivate a card <OfficialIcon name="chevron-right" />
+        </button>
+        <button
+          className="offer-tile"
+          onClick={() => {
+            state.setWalletOpen(false);
+            state.setUiPanel("plan");
+          }}
+        >
+          Your plan <span>Explore benefits →</span>
         </button>
       </div>
       <button

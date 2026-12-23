@@ -207,7 +207,7 @@ const cardRows = [
   ["blood", "Online Shopping", "0177", "11/30", "blood_drip", "visa"],
   ["surge", "Surge", "0345", "01/31", "cyan_glow", "mastercard"],
   ["orange", "b", "2470", "01/31", "mclaren", "mastercard"],
-  ["lavender", "Max · Lavender", "0781", "10/30", "neon_purple", "mastercard"],
+  ["lavender", "Maria · Lavender", "0781", "10/30", "neon_purple", "mastercard"],
   ["shirt", "Shirt Sash", "9349", "01/31", "platinum", "visa"],
 ] as const;
 export const presentationCards: BankCard[] = cardRows.map(

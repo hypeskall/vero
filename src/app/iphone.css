@@ -1403,3 +1403,38 @@
     bottom: max(4.7cqw, env(safe-area-inset-bottom));
   }
 }
+
+/* Shared artwork for wallet, carousel and funding previews. */
+.reference-card-preview[data-card-id="card-shirt"] {
+  background: linear-gradient(125deg, transparent 37%, #e6f4ff85 38%, transparent 40%, #eff7ff 44% 50%, #ffffff44 51%, transparent 55%),
+    linear-gradient(110deg, #4984b9, #78b9ea);
+}
+.city-badge {
+  position: absolute;
+  width: 34%;
+  left: 33%;
+  top: 24%;
+  pointer-events: none;
+}
+.card-detail-content[data-selected-card="card-shirt"] {
+  background: radial-gradient(ellipse at 68% 12%, #889caa, #335d7e 38%, #101317 74%);
+}
+.card-detail-content[data-selected-card="card-lavender"] {
+  background: radial-gradient(ellipse at top, #9284b7, #30294c 42%, #101014 73%);
+}
+.card-carousel .card-detail-art .card-number {
+  left: 4.5%;
+  bottom: 7%;
+  font-size: 4.25cqw;
+  font-weight: 500;
+}
+.card-detail-art .card-display-name { font-size: 4.18cqw; }
+.card-detail-art:has(.card-frozen) :is(.card-display-name, .card-number, .card-freeze) { display:none; }
+.reference-card-preview.card-theme-blood_drip { background: #131313; }
+.card-bottom-sheet .add-apple-wallet {
+  position: static;
+  box-shadow: none;
+}
+.reference-wallet-list .reference-wallet-row > span:first-child { width: 14.3cqw; }
+.reference-wallet-list .reference-wallet-row strong { font-size: 4.2cqw; font-weight: 500; letter-spacing: normal; }
+.reference-wallet-list .reference-wallet-row small { font-size: 3.65cqw; color: #d3d2db; }

@@ -1,6 +1,6 @@
 "use client";
 import { enabled, checkDevice } from "@/utils/deviceCheck";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useRevolutStore } from "@/store/useRevolutStore";
 import { LightRays } from "@/components/ui/LightRays";
@@ -12,6 +12,23 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   const [checking, setChecking] = useState(false);
   const [retry, setRetry] = useState(false);
   const reduced = useReducedMotion();
+  const started = useRef(false);
+  const verify = useCallback(async () => {
+    setChecking(true);
+    setRetry(false);
+    try {
+      await checkDevice();
+      onDone();
+    } catch {
+      setRetry(true);
+      setChecking(false);
+    }
+  }, [onDone]);
+  useEffect(() => {
+    if (!check || started.current) return;
+    started.current = true;
+    void verify();
+  }, [check, verify]);
   useEffect(() => {
     if (check) return;
     const timer = window.setTimeout(onDone, reduced ? 0 : 2160);
@@ -49,16 +66,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
         <div className="startup-check">
           <button
             disabled={checking}
-            onClick={async () => {
-              setChecking(true);
-              try {
-                await checkDevice();
-                onDone();
-              } catch {
-                setRetry(true);
-                setChecking(false);
-              }
-            }}
+            onClick={verify}
           >
             {checking
               ? "Waiting for device…"

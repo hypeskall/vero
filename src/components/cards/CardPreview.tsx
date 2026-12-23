@@ -24,13 +24,16 @@ export function CardPreview({
         <>
           <span className="card-wordmark">{card.name}</span>
           <span className="card-virtual">VIRTUAL</span>
-          <span className="card-number">···· {card.last4}</span>
+          <span className="card-number">·· {card.last4}</span>
         </>
       )}
       <RevolutLogo
         className="card-r"
         variant={card.name.includes("Lavender") ? "black" : "white"}
       />
+      {card.id === "card-shirt" && (
+        <img className="city-badge" src="/city-sash.svg" draggable={false} alt="" />
+      )}
       {card.theme === "cyan_glow" && (
         <svg viewBox="0 0 180 113" preserveAspectRatio="none" className="card-drips">
           <path
@@ -77,8 +80,8 @@ export function CardPreview({
           <path
             fill="none"
             stroke={`url(#glint-${gradient})`}
-            strokeWidth="2"
-            d="M14 39Q32 26 25 51Q22 64 31 69 M54 33Q70 29 68 60T70 93 M75 46Q78 25 90 38 M116 17Q127 19 121 67Q118 78 126 78 M147 20Q170 29 161 73Q158 86 166 87"
+            strokeLinejoin="round" strokeLinecap="round" strokeWidth="1.5"
+            d="M14 39Q32 26 25 51Q22 64 31 69 M54 33C74 29 64 66 69 84L70 93 M76 44Q81 27 90 39 M116 17Q127 19 121 65Q117 77 125 79 M147 20Q170 29 161 73Q158 86 166 87"
           />
           <path
             fill="none"

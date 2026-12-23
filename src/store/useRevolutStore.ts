@@ -1372,9 +1372,16 @@ export const useRevolutStore = create<RevolutState>()(
     {
       // Each profile owns its ledger, chats, reminders and settings.
       name: isPersonalStorage() ? personalKey : defaults ? "public-demo-v1" : "revolut_simulator_storage_v2",
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const old = persisted as Partial<RevolutState>;
+        if (version < 8 && old.cards) {
+          old.cards = old.cards.map(card =>
+            card.id === "card-lavender" && card.name === "Max · Lavender"
+              ? { ...card, name: "Maria · Lavender" }
+              : card
+          );
+        }
         if (version < 7) {
           old.transactions = (old.transactions || presentationTransactions).map(
             (tx) => {

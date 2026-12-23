@@ -64,7 +64,7 @@ export function ContactListModal({
     >
       {isTabMode && <LightRays theme="mist" />}
       {isTabMode ? (
-        <><AppHeader payments /><button className="offer-tile" onClick={()=>state.setUiPanel("rewards")}>Explore card rewards <span>View offers →</span></button></>
+        <><AppHeader payments />{!state.localProfile && <button className="offer-tile" onClick={()=>state.setUiPanel("rewards")}>Explore card rewards <span>View offers →</span></button>}</>
       ) : (
         <>
           <button

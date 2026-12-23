@@ -37,7 +37,14 @@ export function TransactionRow({
           : "white";
   const glyph =
     tx.brand === "Contact"
-      ? contact?.initials || "BF"
+      ? contact?.initials ||
+        tx.title
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase()
       : tx.brand === "Kfc"
         ? "KFC"
         : tx.brand === "Carrefour"
@@ -59,7 +66,7 @@ export function TransactionRow({
       <span
         className={`reference-merchant ${tx.brand === "Contact" ? "is-contact" : ""}`}
         style={{
-          background: color || "#5b5ce2",
+          background: color || "#ffffff19",
           color:
             tx.brand === "Contact" ||
             tx.brand === "Kfc" ||
@@ -70,29 +77,44 @@ export function TransactionRow({
                 : "#171717",
         }}
       >
-        {["Kfc", "Carrefour", "Superbet"].includes(tx.brand) ? (
+        {tx.iconUrl || contact?.avatarUrl ? (
+          <img
+            className="activity-art"
+            src={tx.iconUrl || contact?.avatarUrl}
+            alt=""
+          />
+        ) : ["Kfc", "Carrefour", "Superbet"].includes(tx.brand) ? (
           <BrandIcon brand={tx.brand} />
         ) : (
           glyph || <ShoppingBag />
         )}
         {tx.brand === "Contact" && (
           <i>
-            <ArrowDownLeft
-              style={{
-                transform: tx.isIncoming ? undefined : "rotate(180deg)",
-              }}
-            />
+            {tx.category === "Transfers" && !tx.contactId ? (
+              "+"
+            ) : (
+              <ArrowDownLeft
+                style={{
+                  transform: tx.isIncoming ? undefined : "rotate(180deg)",
+                }}
+              />
+            )}
           </i>
         )}
       </span>
       <span className="reference-transaction-copy">
         <span>{tx.title}</span>
         <small>
-          Demo · {compact
+          Demo ·{" "}
+          {compact
             ? `${tx.date}, ${tx.timestamp} · ${tx.subtitle}`
             : showDate
               ? `${tx.date}, ${tx.timestamp}`
               : tx.timestamp}
+          {!compact && tx.category === "Verification" && " · Card verification"}
+          {tx.note && !tx.contactId && tx.category !== "Tech" && (
+            <span className="transaction-note">{tx.note}</span>
+          )}
           {!compact &&
             tx.brand === "Contact" &&
             !tx.isIncoming &&
@@ -110,6 +132,7 @@ export function TransactionRow({
               showDecimalsIfZero: false,
               includeSign: tx.isIncoming,
             })}
+        {tx.note && tx.category === "Tech" && <small>{tx.note}</small>}
       </span>
     </button>
   );
@@ -172,10 +195,19 @@ export function ReferenceActivity() {
         <ArrowLeft />
       </button>
       <h1>
-        {formatCurrencyAmount(
-          state.accounts[state.activeCurrency].balance,
-          state.activeCurrency,
-        )}
+        {new Intl.NumberFormat("ro-RO", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+          .formatToParts(state.accounts[state.activeCurrency].balance)
+          .map(({ type, value }, i) =>
+            type === "integer" || type === "group" ? (
+              value
+            ) : (
+              <small key={i}>{value}</small>
+            ),
+          )}
+        <small> {state.accounts[state.activeCurrency].symbol}</small>
       </h1>
       <p>
         {state.activityCardId
@@ -200,39 +232,54 @@ export function ReferenceActivity() {
           <SlidersHorizontal />
         </button>
       </div>
-      <nav className="activity-months no-scrollbar" aria-label="Activity month">
-        <button aria-pressed={month === "all"} onClick={() => setMonth("all")}>
-          All
-        </button>
-        {months.map((key) => (
+      {(months.length > 1 || month !== "all") && (
+        <nav
+          className="activity-months no-scrollbar"
+          aria-label="Activity month"
+        >
           <button
-            key={key}
-            aria-pressed={month === key}
-            onClick={() => setMonth(key)}
+            aria-pressed={month === "all"}
+            onClick={() => setMonth("all")}
           >
-            {new Date(`${key}-01T12:00:00`).toLocaleDateString("en-GB", {
-              month: "long",
-              year: "numeric",
-            })}
+            All
           </button>
-        ))}
-      </nav>
-      <AnimatePresence initial={false}>
-      {filtersOpen && (
-        <motion.label initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: "hidden" }} className="reference-filter">
-          Show
-          <select
-            aria-label="Transaction direction"
-            value={direction}
-            onChange={(event) => setDirection(event.target.value)}
-          >
-            <option value="all">All transactions</option>
-            <option value="incoming">Money in</option>
-            <option value="outgoing">Money out</option>
-          </select>
-          <ChevronDown size={16} />
-        </motion.label>
+          {months.map((key) => (
+            <button
+              key={key}
+              aria-pressed={month === key}
+              onClick={() => setMonth(key)}
+            >
+              {new Date(`${key}-01T12:00:00`).toLocaleDateString("en-GB", {
+                month: "long",
+                year: "numeric",
+              })}
+            </button>
+          ))}
+        </nav>
       )}
+      <AnimatePresence initial={false}>
+        {filtersOpen && (
+          <motion.label
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            style={{ overflow: "hidden" }}
+            className="reference-filter"
+          >
+            Show
+            <select
+              aria-label="Transaction direction"
+              value={direction}
+              onChange={(event) => setDirection(event.target.value)}
+            >
+              <option value="all">All transactions</option>
+              <option value="incoming">Money in</option>
+              <option value="outgoing">Money out</option>
+            </select>
+            <ChevronDown size={16} />
+          </motion.label>
+        )}
       </AnimatePresence>
       {dates.map((date) => (
         <section key={date}>
@@ -244,7 +291,8 @@ export function ReferenceActivity() {
                   .filter((tx) => tx.date === date && tx.status === "completed")
                   .reduce((sum, tx) => sum + tx.amount, 0),
                 state.activeCurrency,
-              )}
+                { includeSign: true },
+              ).replace(/^([+-]) /, "$1")}
             </span>
           </header>
           <div className="reference-history-card">

@@ -1,16 +1,22 @@
 "use client";
-import { useEffect } from "react";
+import { enabled, checkDevice } from "@/utils/deviceCheck";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useRevolutStore } from "@/store/useRevolutStore";
 import { LightRays } from "@/components/ui/LightRays";
 
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
+  const portrait = useRevolutStore((s) => s.localProfile?.photo);
   const name = useRevolutStore((s) => s.profileName);
+  const [check] = useState(() => enabled());
+  const [checking, setChecking] = useState(false);
+  const [retry, setRetry] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
+    if (check) return;
     const timer = window.setTimeout(onDone, reduced ? 0 : 2160);
     return () => window.clearTimeout(timer);
-  }, [onDone, reduced]);
+  }, [onDone, reduced, check]);
   return (
     <motion.section
       className="welcome-screen"
@@ -21,16 +27,51 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
     >
       <LightRays theme="welcome" />
       <strong className="launch-word">Revolut</strong>
-      <div className="launch-spark" aria-hidden="true">✦</div>
+      <div className="launch-spark" aria-hidden="true">
+        ✦
+      </div>
       <motion.div
         className="welcome-identity"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.64 }}
       >
-        <img src="/profile.svg" alt="" />
-        <h1>Nice to see you again, {name.split(" ")[0]}</h1>
+        <img src={portrait || "/profile.svg"} alt="" />
+        <h1>
+          Nice to see you again,{" "}
+          {name
+            .split(" ")[0]
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")}
+        </h1>
       </motion.div>
+      {check && (
+        <div className="startup-check">
+          <button
+            disabled={checking}
+            onClick={async () => {
+              setChecking(true);
+              try {
+                await checkDevice();
+                onDone();
+              } catch {
+                setRetry(true);
+                setChecking(false);
+              }
+            }}
+          >
+            {checking
+              ? "Waiting for device…"
+              : retry
+                ? "Try passkey again"
+                : "Continue with passkey"}
+          </button>
+          {retry && <p role="status">Verification cancelled or unavailable</p>}
+          <button disabled={checking} onClick={onDone}>
+            Open demo without verification
+          </button>
+        </div>
+      )}
     </motion.section>
   );
 }

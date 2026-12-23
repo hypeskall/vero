@@ -68,7 +68,7 @@ export function AppHeader({
           state.setUiPanel("profile");
         }}
       >
-        <img src="/profile.svg" alt="Profile" />
+        <img src={state.localProfile?.photo || "/profile.svg"} alt="Profile" />
         {unread && <i />}
       </button>
       <button

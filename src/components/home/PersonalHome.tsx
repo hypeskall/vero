@@ -467,7 +467,7 @@ export function PersonalHome({
                     <AnimatePresence>
                       {warning && kind === "RON" && (
                         <motion.div
-                          className="scam-tip"
+                          className={state.localProfile ? "scam-tip premium-tip" : "scam-tip"}
                           initial={false}
                           exit={{ height: 0, opacity: 0, marginTop: 0 }}
                         >
@@ -477,14 +477,20 @@ export function PersonalHome({
                           >
                             <X />
                           </button>
-                          <p>
-                            If it seems too good to be true
-                            <br />
-                            Spot scams before you pay
-                          </p>
-                          <button onClick={() => state.setUiPanel("help")}>
-                            Learn more about fraud
-                          </button>
+                          {state.localProfile ? (
+                            <button onClick={() => state.setUiPanel("plan")}>
+                              <strong>You hit a 7-day streak</strong>
+                              <span>Explore two months of Premium in the demo.</span>
+                              <i aria-hidden="true">Revolut</i>
+                            </button>
+                          ) : (
+                            <>
+                              <p>If it seems too good to be true<br />Spot scams before you pay</p>
+                              <button onClick={() => state.setUiPanel("help")}>
+                                Learn more about fraud
+                              </button>
+                            </>
+                          )}
                         </motion.div>
                       )}
                     </AnimatePresence>

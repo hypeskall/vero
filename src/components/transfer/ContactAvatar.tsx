@@ -19,7 +19,7 @@ export function ContactAvatar({
         contact.initials
       )}
       <i>
-        {contact.badge === "Salt" ? (
+        {contact.badgeUrl ? <img className="bank-emblem" alt="" src={contact.badgeUrl} /> : contact.badge === "Salt" ? (
           <span className="salt-badge">Salt</span>
         ) : (
           <RevolutLogo variant="black" />

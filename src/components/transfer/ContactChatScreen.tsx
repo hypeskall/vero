@@ -34,6 +34,7 @@ export function ContactChatScreen({
   const state = useRevolutStore();
   const transition = useClosingScreen(onBack, true);
   const live = state.contacts.find((item) => item.id === contact.id) || contact;
+  const bank = live.badge === "Salt" || live.badge === "BT";
   const reduced = useReducedMotion();
   const [stage, setStage] = useState<"chat" | "amount" | "review">("chat");
   const [mode, setMode] = useState<"send" | "request">("send");
@@ -209,7 +210,7 @@ export function ContactChatScreen({
           <p>
             {live.revtag
               ? `@${live.revtag}`
-              : live.badge === "Salt"
+              : bank
                 ? live.iban
                 : ""}
           </p>
@@ -241,7 +242,7 @@ export function ContactChatScreen({
         aria-label={`Chat with ${live.name}`}
       >
         <div
-          className="chat-content" data-bank={live.badge==="Salt"}
+          className="chat-content" data-bank={bank}
           aria-hidden={stage !== "chat"}
           ref={(node) => {
             if (node) node.inert = stage !== "chat";
@@ -333,7 +334,7 @@ export function ContactChatScreen({
           </div>
           <footer className="chat-footer">
             <div className="chat-actions">
-              {live.badge !== "Salt" && (
+              {!bank && (
                 <>
                   <button
                     aria-label="Payment options"
@@ -356,7 +357,7 @@ export function ContactChatScreen({
                 Send
               </button>
             </div>
-            {live.badge !== "Salt" && (
+            {!bank && (
               <motion.form
                 layoutId={message.trim() ? `message-${contact.id}` : undefined}
                 className="chat-composer glass-control"
@@ -414,7 +415,7 @@ export function ContactChatScreen({
               </button>
               <button onClick={() => setOptionsOpen(false)}>Close</button>
               <p>
-                {live.name} · {live.badge === "Salt" ? live.iban : "Revolut"}
+                {live.name} · {bank ? live.iban : "Revolut"}
               </p>
             </motion.div>
           )}
@@ -598,12 +599,12 @@ export function ContactChatScreen({
                   <div>
                     <h2>{live.name}</h2>
                     <p>{live.name.toUpperCase()}</p>
-                    {live.badge === "Salt" && (
+                    {bank && (
                       <>
                         <p className="transfer-demo-iban">
                           RO00 DEMO 0000 0000 0000 0000
                         </p>
-                        <p>Salt Bank</p>
+                        <p>{live.badge === "BT" ? "Banca Transilvania" : "Salt Bank"}</p>
                       </>
                     )}
                   </div>

@@ -1,6 +1,9 @@
 # Mobile preview
 
-The demo records changes in browser storage. There is no banking connection, payment authorization or biometric check. Browser notifications are optional. Manage sample data from Profile → Presentation settings.
+The demo saves its activity in this browser without a banking connection or payment authorization. Hold the avatar for 0.9 seconds to edit demo data. Notifications are optional.
+
+- In Profile → Local profile, choose a local JSON file and select Import on this device. The import is separate from the sample account. Switch back to the sample before removing an import. Only open trusted files on a device you control. The data stays on this browser origin and clearing site data removes it.
+- In Profile → Security, opt into a device passkey check on startup. The operating system handles verification. This is a local demonstration with a skip option. It does not encrypt data or control access to the preview.
 
 - Swipe across the Home balance to move between currencies, aggregate cash, savings and joint views. Vertical scrolling compacts the dock. Tabs retain their scroll positions.
 - Tap the amount in Add money to show or hide the keypad. The demo picker uses Wallet cards and excludes disabled, archived and frozen cards. A reviewed top-up only updates local data.

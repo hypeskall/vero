@@ -113,8 +113,8 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
           ctx!.lineWidth = width;
           ctx!.stroke(path);
         }
-        const intensity = diffuse ? 0.31 : 1;
-        const spread = diffuse ? 260 : 34 + strength * 179;
+        const intensity = diffuse ? 0.36 : theme === "RON" ? 1.16 : 1;
+        const spread = diffuse ? 260 : (theme === "RON" ? 52 : 34) + strength * 179;
         for (let i = 32; i > 0; i--)
           stroke(
             spread * (i / 23) ** 1.6,

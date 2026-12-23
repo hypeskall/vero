@@ -316,6 +316,89 @@ const { chromium } = require("playwright");
         assert.ok((await dock.boundingBox()).x >= 0);
       }
     }
+    await page.setViewportSize({ width: 393, height: 852 });
+    await settle();
+    const settings = async (name) => {
+      await tap("Profile");
+      await settle();
+      await tap(name);
+      await settle();
+    };
+    await settings("Local profile");
+    const file = page.getByLabel("Choose local profile");
+    const upload = (data) =>
+      file.setInputFiles({
+        name: "demo.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+    await upload({});
+    await page.locator(".device-settings [role=alert]").waitFor();
+    await upload({
+      format: "local-demo-v1",
+      profile: "Example User",
+      tag: "example",
+      balance: 2456,
+      contacts: [],
+      icons: { portrait: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X2NDWQAAAABJRU5ErkJggg==" },
+      transactions: [
+        {
+          day: "2025-01-03",
+          time: "13:25",
+          title: "Example shop",
+          cents: -77,
+          category: "Shopping",
+          image: "",
+        },
+      ],
+    });
+    const restart = async (action) => {
+      await Promise.all([page.waitForEvent("load"), tap(action)]);
+      await home.waitFor();
+      await unlock();
+      await settle();
+    };
+    await restart("Import on this device");
+    assert.match(await home.innerText(), /Example shop/);
+    await page.reload();
+    await home.waitFor();
+    await unlock();
+    await settle();
+    assert.match(await home.innerText(), /Example shop/);
+    await page
+      .getByRole("button", { name: "Profile", exact: true })
+      .first()
+      .click({ delay: 1000 });
+    await tap("Close simulator controls");
+    await settle();
+    await settings("Local profile");
+    await restart("Switch to sample profile");
+    assert.doesNotMatch(await home.innerText(), /Example shop/);
+    assert.match(await home.innerText(), /Added via Demo card/);
+    console.log(
+      "PASS import validation, persistence, editor access and sample isolation",
+    );
+    await session.send("WebAuthn.enable");
+    await session.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
+    await settings("Security");
+    await tap("Set up demo passkey");
+    await page.getByText("Disable startup check").waitFor();
+    await page.reload();
+    await tap("Continue with passkey");
+    await page.locator(".welcome-screen").waitFor({ state: "hidden" });
+    await unlock();
+    console.log(
+      "PASS opt-in startup verification using a virtual authenticator",
+    );
     assert.deepEqual(errors, [], "No runtime errors during interaction cycles");
     console.log(
       "PASS reduced motion, reload persistence, rapid tabs, phone widths and runtime errors",

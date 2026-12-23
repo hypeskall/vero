@@ -125,6 +125,7 @@
   animation: spark 1.4s 0.6s both;
 }
 .app-phone .welcome-screen .light-rays {
+  translate: 0 7cqw;
   animation: welcome-wave 1.2s both !important;
 }
 @keyframes word {
@@ -915,6 +916,154 @@
 .app-phone .reference-dock[data-compact="true"] .dock-glyph {
   pointer-events: none;
 }
+.partner .yoga-cover {
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 1.04;
+}
+.partner .yoga-cover :is(small, button) {
+  position: absolute;
+  top: max(15cqw, env(safe-area-inset-top));
+}
+.partner .yoga-cover b {
+  padding: 4cqw;
+  background: white;
+  border-radius: 3cqw;
+  color: #121216;
+}
+.partner > a {
+  display: block;
+  position: sticky;
+  bottom: var(--bottom);
+  background: white;
+  color: black;
+  border-radius: 9cqw;
+  padding: 4cqw;
+  margin: 8cqw 4cqw var(--bottom);
+  text-align: center;
+  box-shadow: 0 6px 26px #000b;
+}
+.app-phone .points-fashion-panel {
+  background:
+    linear-gradient(#0006, transparent, #0006),
+    url(/fashion.jpg) center/cover;
+}
+.app-phone .stay-image {
+  background: url(/stay.jpg) center/cover;
+}
+.app-phone .stay-1 .stay-image {
+  background-image: url(/city.jpg);
+}
+.app-phone .stay-2 .stay-image {
+  background-image: url(/ridge.jpg);
+}
+
+.app-phone .light-rays canvas {
+  filter: blur(1.6px);
+  transform: scaleX(1.014);
+}
+.app-phone .reference-iban,
+.reference-crypto-hero,
+.reference-points-hero,
+.reference-product-hero,
+.reference-balance,
+.welcome-identity {
+  text-shadow:
+    0 1px 5px #020218aa,
+    0 1px 18px #0008;
+}
+.app-phone .reference-iban,
+.reference-points-hero > button:first-of-type {
+  background: radial-gradient(ellipse, #0002, transparent 70%);
+}
+.app-phone .reference-topup-amount {
+  gap: 1.6cqw;
+}
+.card-bottom-sheet .card-detail-actions:before {
+  display: none;
+}
+/* Icon files use square view boxes with transparent vertical padding. */
+.reference-card-preview .card-scheme {
+  width: 23%;
+  height: 21%;
+  right: 3.6%;
+  bottom: 5.7%;
+  align-items: center;
+}
+.reference-card-preview .card-scheme[data-scheme="visa"] {
+  height: 12%;
+}
+.app-phone .reference-card-preview .card-scheme > svg {
+  width: 100%;
+  height: auto;
+}
+.reference-card-preview.card-theme-cyan_glow {
+  background: radial-gradient(ellipse at 38% 30%, #00072a, black 80%);
+}
+.reference-card-preview[data-card-id="card-lavender"] {
+  background: #d8d0ff;
+  color: #141221;
+}
+.reference-card-preview .card-number {
+  z-index: 1;
+}
+.card-detail-art:has([data-card-id="card-lavender"]) .card-display-name {
+  color: #141221;
+}
+.reference-card-preview[data-card-id="card-shirt"] {
+  background: linear-gradient(
+    125deg,
+    #5599c9 45%,
+    #daeeff 46% 52%,
+    #5396cf 53%
+  );
+}
+.card-detail-art .card-frozen {
+  filter: blur(1.7px);
+}
+.card-carousel .card-theme-blood_drip,
+.funding-stack .card-theme-blood_drip {
+  background: #121212;
+}
+.card-background-mclaren {
+  background: radial-gradient(ellipse at top, #973b03, #0e0b0b 70%);
+}
+.card-background-neon_purple {
+  background: radial-gradient(ellipse at top, #27209a, #090919 70%);
+}
+.app-phone .reference-header.is-scrolled:before {
+  background: #0b0b15bb;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.reference-wallet .offer-tile {
+  width: 100%;
+}
+.app-phone .tab-scene[aria-hidden="true"] * {
+  animation-play-state: paused !important;
+}
+
+.wallet-card-screen .card-detail-content > .add-apple-wallet {
+  position: absolute;
+  inset: auto 4.15cqw var(--bottom);
+  width: auto;
+  z-index: 6;
+  box-shadow: 0 -16px 28px #18181ac9;
+}
+.wallet-card-screen .card-bottom-sheet {
+  padding-bottom: calc(22cqw + var(--bottom));
+  min-height: 100%;
+}
+.app-phone .card-bottom-sheet .card-pull:active {
+  scale: 1;
+}
+.reference-wallet .reference-back:first-of-type {
+  position: sticky;
+  top: max(4cqw, env(safe-area-inset-top));
+  z-index: 4;
+}
+.app-phone .reference-dock[data-compact="true"] .dock-glyph {
+  pointer-events: none;
+}
 @media (display-mode: standalone) {
   .app-phone .reference-header {
     padding-top: max(4cqw, calc(env(safe-area-inset-top) + 3cqw));
@@ -955,4 +1104,302 @@
 .partner-placeholder::after {
   width: 92%;
   height: 28cqw;
+}
+
+/* Activity text uses iOS system metrics, with Inter for other platforms. */
+.app-phone .reference-home {
+  background: linear-gradient(
+    165deg,
+    #010103 10%,
+    #080b1b 48%,
+    #171c37 80%,
+    #091023
+  );
+}
+.app-phone .reference-home .reference-feed {
+  background: linear-gradient(105deg, #ffffff17, #ffffff11);
+  padding-block: 0;
+  margin-top: 4.1cqw;
+}
+.app-phone .reference-transaction,
+.app-phone .reference-contact {
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
+  letter-spacing: 0;
+  color: #fafafa;
+  font-size: 4.18cqw;
+  line-height: 1.2;
+}
+.reference-transaction-copy > span,
+.app-phone .reference-contact-copy strong {
+  font-weight: 500;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.app-phone .reference-transaction-copy small,
+.app-phone .reference-transaction-value small,
+.app-phone .reference-contact-copy > span,
+.app-phone .reference-contact-meta > span,
+.app-phone .reference-day > span {
+  color: #c2c2ca;
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+}
+.reference-transaction-value {
+  text-align: right;
+}
+.reference-transaction-value small {
+  display: block;
+  font-size: 3.55cqw;
+  margin-top: 0.5cqw;
+}
+.reference-transaction-copy .transaction-note {
+  display: block;
+}
+.reference-merchant .activity-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.app-phone .reference-activity {
+  background: #080809;
+  padding-top: max(15cqw, env(safe-area-inset-top));
+}
+.reference-activity > h1 small {
+  font-size: 62%;
+  letter-spacing: -0.02em;
+}
+.reference-activity .reference-history-card {
+  background: #19191b;
+}
+.reference-activity .reference-day {
+  margin-top: 8.6cqw;
+}
+.app-phone .reference-activity .reference-transaction {
+  min-height: 18.3cqw;
+}
+.app-phone .reference-activity .reference-day h2 {
+  font-size: 4.55cqw;
+  font-weight: 500;
+}
+.app-phone .reference-activity > h1 {
+  font-size: 8.3cqw;
+}
+.app-phone .reference-activity .reference-day > span {
+  font-size: 3.65cqw;
+}
+.app-phone .reference-payments {
+  background:
+    radial-gradient(ellipse 96% 28% at 44% 1%, #066264, transparent 70%),
+    linear-gradient(#073234, #081315 19%, #0b171b);
+}
+.app-phone .reference-payments .reference-contact-card {
+  background: linear-gradient(170deg, #ffffff14, #778ba026, #ffffff14);
+}
+.app-phone .reference-payments .light-rays {
+  top: -56cqw;
+  opacity: 0.38;
+}
+.app-phone :is(.transfer-avatar, .reference-contact-avatar) > i > .bank-emblem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.app-phone .reference-contact-avatar {
+  color: #f1f1f3;
+}
+.app-phone .reference-contact-copy > span {
+  font-size: 3.5cqw;
+}
+.app-phone .reference-contact-meta {
+  flex-shrink: 0;
+}
+.app-phone .reference-contact-meta > span {
+  white-space: nowrap;
+}
+.app-phone .reference-avatar img {
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+.premium-tip,
+.plan-showcase {
+  position: relative;
+  isolation: isolate;
+  border-radius: 6cqw;
+  overflow: hidden;
+}
+.app-phone .premium-tip > button:last-child {
+  text-align: left;
+  min-height: 28cqw;
+  padding: 4cqw 32cqw 4cqw 4cqw;
+  color: white;
+  width: 100%;
+}
+.premium-tip strong {
+  display: block;
+  font-weight: 500;
+  font-size: 4.15cqw;
+}
+.premium-tip span {
+  display: block;
+  font-size: 3.65cqw;
+  color: #d5d5da;
+  line-height: 1.2;
+}
+.premium-tip button:first-child,
+.plan-showcase button:first-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  padding: 3cqw;
+  color: #fffa;
+}
+.plan-showcase {
+  background: #030305;
+  padding: 6cqw 4cqw;
+  margin: 4cqw 0;
+}
+.plan-showcase p {
+  font-size: 4.3cqw;
+  line-height: 1.22;
+  width: 62%;
+  font-weight: 500;
+}
+.plan-showcase button:nth-of-type(2) {
+  margin-top: 4cqw;
+  background: white;
+  color: #101013;
+  padding: 2.6cqw 4cqw;
+  border-radius: 20cqw;
+  font-size: 3.7cqw;
+  font-weight: 550;
+}
+.premium-tip i,
+.plan-showcase i {
+  position: absolute;
+  right: 9cqw;
+  top: 7cqw;
+  width: 19cqw;
+  height: 30cqw;
+  padding: 1.6cqw 1cqw;
+  border-radius: 1.3cqw;
+  background: linear-gradient(
+    125deg,
+    #44645c,
+    #a1baae 34%,
+    #33473e 65%,
+    #0b1711
+  );
+  box-shadow:
+    inset 0 0 1px 1px #ffffff42,
+    4px 5px 13px #0006;
+  transform: skewY(13deg);
+  color: white;
+  font-style: normal;
+  font-size: 2cqw;
+}
+.premium-tip i:before,
+.plan-showcase i:before {
+  content: "";
+  display: block;
+  width: 3.8cqw;
+  height: 3cqw;
+  position: absolute;
+  top: 6cqw;
+  border-radius: 0.6cqw;
+  background: linear-gradient(120deg, #a8987b, #f2e7d5, #c6bda8);
+}
+.premium-tip:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 34cqw;
+  height: 9cqw;
+  pointer-events: none;
+  clip-path: polygon(0 60%, 47% 0, 100% 45%, 100% 100%, 0 100%);
+  background: linear-gradient(
+    98deg,
+    #6e6862,
+    #d7c3a4 45%,
+    #878078 47%,
+    #d1cfca
+  );
+}
+.plan-showcase i {
+  writing-mode: vertical-rl;
+  transform: skewY(-18deg);
+  right: 14cqw;
+  top: 9cqw;
+  height: 42cqw;
+  width: 20cqw;
+  font-size: 3cqw;
+  box-shadow:
+    4.6cqw 3cqw 0 #8290a1,
+    9cqw 6cqw 0 #3f4b5c;
+}
+.plan-showcase i:before {
+  left: 4cqw;
+  top: 10cqw;
+}
+.device-settings {
+  display: grid;
+  gap: 3cqw;
+  background: #ffffff0d;
+  padding: 4cqw;
+  border-radius: 6cqw;
+}
+.device-settings p {
+  margin: 0;
+}
+.device-settings label,
+.device-settings input {
+  min-width: 0;
+  width: 100%;
+}
+.device-settings input {
+  margin-top: 3cqw;
+  font-size: 3.5cqw;
+}
+.device-settings input::file-selector-button {
+  color: #121214;
+  background: #fff;
+  border: 0;
+  border-radius: 7cqw;
+  padding: 2cqw;
+}
+.startup-check {
+  position: absolute;
+  bottom: var(--bottom);
+  left: 6cqw;
+  right: 6cqw;
+  text-align: center;
+  font-size: 4cqw;
+}
+.startup-check button {
+  display: block;
+  width: 100%;
+  border-radius: 8cqw;
+  padding: 4cqw;
+}
+.startup-check button:first-child {
+  background: white;
+  color: #101115;
+  font-weight: 600;
+}
+.startup-check p {
+  margin-top: 2cqw;
+}
+.startup-check button:disabled {
+  opacity: 0.55;
+}
+@media (display-mode: standalone) {
+  .app-phone .reference-header {
+    padding-top: max(5cqw, env(safe-area-inset-top));
+  }
+  .app-phone .reference-dock {
+    bottom: max(4.7cqw, env(safe-area-inset-bottom));
+  }
 }

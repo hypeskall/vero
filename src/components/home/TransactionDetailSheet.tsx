@@ -109,7 +109,8 @@ export function TransactionDetailSheet() {
           </div>
         )}
         <div className="purchase-hero">
-          {person ? <i>{person.initials}</i> : <BrandIcon brand={tx.brand} />}
+          {tx.iconUrl || person?.avatarUrl ? <img src={tx.iconUrl || person?.avatarUrl} alt=""/> :
+            person || tx.brand === "Contact" ? <i>{person?.initials || tx.title.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("")}</i> : <BrandIcon brand={tx.brand} />}
           <h1>{tx.title}</h1>
           <strong>{money(tx.amount)}</strong>
           <p>
@@ -182,11 +183,11 @@ export function TransactionDetailSheet() {
           <details>
             <summary>Statement</summary>
             <p>
-              Fictional entry · {new Date(tx.rawDate).toLocaleDateString()} ·{" "}
+              Demo entry · {new Date(tx.rawDate).toLocaleDateString()} ·{" "}
               {tx.subtitle} · {money(tx.amount)}
             </p>
           </details>
-          {merchant && (
+          {merchant && !tx.id.startsWith("local-item-") && (
             <div>
               RevPoints
               <b>

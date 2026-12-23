@@ -13,6 +13,7 @@ import { sheetSpring } from '@/components/ui/motion';
 
 export const GodModeDrawer: React.FC = () => {
   const {
+    localProfile,
     isGodModeOpen,
     setGodModeOpen,
     accounts,
@@ -56,7 +57,7 @@ export const GodModeDrawer: React.FC = () => {
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [customCurrency, setCustomCurrency] = useState<Currency>(activeCurrency);
   const [customDate, setCustomDate] = useState('');
-  const [historyOnly, setHistoryOnly] = useState(true);
+  const [historyOnly, setHistoryOnly] = useState(false);
   const [historyQuery, setHistoryQuery] = useState('');
   const [customError, setCustomError] = useState('');
 
@@ -477,15 +478,15 @@ export const GodModeDrawer: React.FC = () => {
               </div>
             </div>
 
-            {/* Section 5: Reset All Data */}
-            <div className="pt-2">
+            {!localProfile && <div className="pt-2">
               <button
                 type="button"
                 onClick={() => {
                   sound.playSuccessSound();
+                  if (!window.confirm("Reset this demo profile and its saved activity?")) return;
                   resetToDefaults();
                   setBalances({
-                    RON: '1879.56',
+                    RON: '1796.46',
                     EUR: '0',
                     USD: '120.5',
                     GBP: '50',
@@ -498,7 +499,7 @@ export const GodModeDrawer: React.FC = () => {
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset Simulator to Default Data</span>
               </button>
-            </div>
+            </div>}
           </div>
         </motion.div>
       </div>

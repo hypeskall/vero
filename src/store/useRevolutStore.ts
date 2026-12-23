@@ -10,6 +10,7 @@ import { exchangeRate, roundMoney, transactionDate } from "@/utils/finance";
 import { Account, BankCard, Contact, Currency, Transaction } from "@/types";
 
 interface RevolutState {
+  localProfile?: { photo?: string; tag: string };
   lightPalette: "dynamic" | "blue" | "teal";
   setLightPalette: (palette: RevolutState["lightPalette"]) => void;
   archiveCard: (id: string) => void;
@@ -244,6 +245,19 @@ const DEFAULT_RATES: Record<string, number> = {
   GBP_USD: 1.286,
   USD_GBP: 1 / 1.286,
 };
+
+export const personalKey = "demo-local-profile-v1";
+export const modeKey = "demo-use-local-profile";
+export function hasLocalProfile() {
+  try {
+    return typeof window !== "undefined" && !!localStorage.getItem(personalKey);
+  } catch {
+    return false;
+  }
+}
+function isPersonalStorage() {
+  return hasLocalProfile() && localStorage.getItem(modeKey) === "yes";
+}
 
 export const useRevolutStore = create<RevolutState>()(
   persist(
@@ -1313,6 +1327,7 @@ export const useRevolutStore = create<RevolutState>()(
           cryptoActivity: [],
           revPoints: 1420,
           selectedPlan: "Standard",
+          localProfile: undefined,
           profileName: "Alex Vale",
           topUpCardId: "card-blood",
           rates: DEFAULT_RATES,
@@ -1320,7 +1335,8 @@ export const useRevolutStore = create<RevolutState>()(
       },
     }),
     {
-      name: "revolut_simulator_storage_v2",
+      // Each profile owns its ledger, chats, reminders and settings.
+      name: isPersonalStorage() ? personalKey : "revolut_simulator_storage_v2",
       version: 7,
       migrate: (persisted, version) => {
         const old = persisted as Partial<RevolutState>;
@@ -1435,6 +1451,7 @@ export const useRevolutStore = create<RevolutState>()(
         lightPalette: state.lightPalette,
         topUpCardId: state.topUpCardId,
         rates: state.rates,
+        localProfile: state.localProfile,
         profileName: state.profileName,
         cryptoActivity: state.cryptoActivity,
         jointBalance: state.jointBalance,

@@ -1,4 +1,5 @@
 "use client";
+import { DeviceSettings, LocalProfile } from "./LocalProfile";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { OfficialIcon } from "@/components/ui/ReferenceIcons";
@@ -13,10 +14,11 @@ export function ReferenceProfile() {
   const transition = useClosingScreen(() => state.setUiPanel(null));
   const gesture = useSheetGesture(transition.close);
   const [page, setPage] = useState<string | null>(null);
+  const [promo, setPromo] = useState(true);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
+  const tag = state.localProfile?.tag || "alex.demo";
   const [displayName, setName] = useState(state.profileName);
-  const [lock, setLock] = useState(false);
   const unreadChats = state.contacts.reduce(
     (sum, c) => sum + (c.unread || 0),
     0,
@@ -89,12 +91,9 @@ export function ReferenceProfile() {
       action: () => state.setUiPanel("help"),
     },
     {
-      title: "Presentation settings",
+      title: "Local profile",
       icon: "gear",
-      action: () => {
-        state.setUiPanel(null);
-        state.setGodModeOpen(true);
-      },
+      action: () => open("Local profile"),
     },
   ];
   return (
@@ -135,13 +134,13 @@ export function ReferenceProfile() {
       {!page ? (
         <>
           <div className="reference-profile-identity">
-            <img src="/profile.svg" alt="Profile" />
+            <img src={state.localProfile?.photo || "/profile.svg"} alt="Profile" />
             <h1>{displayName}</h1>
             <button
               onClick={() => open("Revtag")}
               aria-label="Show your Revtag"
             >
-              @alex.demo <OfficialIcon name="qr" />
+              @{tag} <OfficialIcon name="qr" />
             </button>
           </div>
           <button
@@ -156,7 +155,15 @@ export function ReferenceProfile() {
               <OfficialIcon name="chevron-right" />
             </i>
           </button>
-          <button className="offer-tile" onClick={()=>state.setUiPanel("plan")}>Discover plan benefits <span>Explore plans →</span></button><div className="reference-profile-menu">
+          {promo && (
+            <section className="plan-showcase">
+              <button onClick={() => setPromo(false)} aria-label="Dismiss Premium">×</button>
+              <p>Explore Premium and discover your plan benefits</p>
+              <button onClick={() => state.setUiPanel("plan")}>View Premium</button>
+              <i aria-hidden="true">Revolut</i>
+            </section>
+          )}
+          <div className="reference-profile-menu">
             {menu.map((item) => (
               <button key={item.title} onClick={item.action}>
                 <OfficialIcon name={item.icon} />
@@ -169,8 +176,7 @@ export function ReferenceProfile() {
             ))}
           </div>
           <p className="reference-prototype-note">
-            Revolut interface prototype · All money and payment details are
-            fictional.
+            Demo · Changes stay on this device. No payments are processed.
           </p>
         </>
       ) : (
@@ -200,10 +206,10 @@ export function ReferenceProfile() {
           {page === "Invite friends" && (
             <>
               <p>Invite your friends to explore your presentation.</p>
-              <div className="profile-share-card">revo.local/invite/alex.demo</div>
+              <div className="profile-share-card">revo.local/invite/{tag}</div>
               <button
                 className="presentation-primary"
-                onClick={() => copy("revo.local/invite/alex.demo")}
+                onClick={() => copy("revo.local/invite/"+tag)}
               >
                 Copy invitation
               </button>
@@ -253,23 +259,10 @@ export function ReferenceProfile() {
               ))}
             </>
           )}
+          {page === "Local profile" && <LocalProfile />}
           {page === "Security" && (
             <>
-              <label className="presentation-toggle">
-                App lock preview
-                <input
-                  type="checkbox"
-                  checked={lock}
-                  onChange={(e) => {
-                    setLock(e.target.checked);
-                    setMessage(
-                      e.target.checked
-                        ? "App lock preview enabled"
-                        : "App lock preview disabled",
-                    );
-                  }}
-                />
-              </label>
+              <DeviceSettings />
               <button
                 className="profile-detail-row"
                 onClick={() => setMessage("Current session · This device")}
@@ -287,21 +280,18 @@ export function ReferenceProfile() {
                 <OfficialIcon name="card-shield" />
                 Card security
               </button>
-              <p>
-                The preview toggle does not secure this browser. Card controls
-                open your saved card settings.
-              </p>
+
             </>
           )}
           {page === "Revtag" && (
             <>
               <div className="profile-share-card">
                 <OfficialIcon name="qr" />
-                <strong>@alex.demo</strong>
+                <strong>@{tag}</strong>
               </div>
               <button
                 className="presentation-primary"
-                onClick={() => copy("@alex.demo")}
+                onClick={() => copy("@"+tag)}
               >
                 Copy Revtag
               </button>

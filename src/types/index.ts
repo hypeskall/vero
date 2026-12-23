@@ -37,6 +37,7 @@ export type BrandName =
   | string;
 
 export interface Transaction {
+  iconUrl?: string;
  excludedFromAnalytics?: boolean;
  location?:string;
   kind?:
@@ -101,6 +102,7 @@ export interface Contact {
   avatarColor?: string;
   avatarUrl?: string;
   badge?: string;
+  badgeUrl?: string;
   transfers: ContactTransfer[];
 }
 

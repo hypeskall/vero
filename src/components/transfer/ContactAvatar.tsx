@@ -21,6 +21,8 @@ export function ContactAvatar({
       <i>
         {contact.badgeUrl ? <img className="bank-emblem" alt="" src={contact.badgeUrl} /> : contact.badge === "Salt" ? (
           <span className="salt-badge">Salt</span>
+        ) : contact.badge === "BCR" ? (
+          <span className="bcr-badge">Š</span>
         ) : (
           <RevolutLogo variant="black" />
         )}

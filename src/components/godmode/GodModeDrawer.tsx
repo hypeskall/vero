@@ -10,6 +10,13 @@ import { useClosingScreen } from '@/components/ui/useClosingScreen';
 import { formatCurrencyAmount } from '@/utils/formatters';
 import { useSheetGesture } from '@/components/ui/useSheetGesture';
 import { sheetSpring } from '@/components/ui/motion';
+import { demoAssets } from '@/data/assets';
+
+function toLocalDateTimeInput(rawDate: number) {
+  const d = new Date(rawDate);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export const GodModeDrawer: React.FC = () => {
   const {
@@ -18,6 +25,11 @@ export const GodModeDrawer: React.FC = () => {
     setGodModeOpen,
     accounts,
     overrideBalance,
+    updateTransactionDate,
+    setCryptoHolding,
+    setRevPoints,
+    demoHoldings,
+    revPoints,
     injectCustomTransaction,
     transactions,
     deleteHistoryTransaction,
@@ -60,6 +72,19 @@ export const GodModeDrawer: React.FC = () => {
   const [historyOnly, setHistoryOnly] = useState(false);
   const [historyQuery, setHistoryQuery] = useState('');
   const [customError, setCustomError] = useState('');
+  const cryptoAssets = demoAssets.filter((a) => a.kind === 'crypto');
+  const [cryptoSymbol, setCryptoSymbol] = useState<string>(cryptoAssets[0]?.symbol || 'BTC');
+  const [cryptoValue, setCryptoValue] = useState<string>(() =>
+    String(demoHoldings[cryptoAssets[0]?.symbol || 'BTC'] || 0),
+  );
+  const [pointsInput, setPointsInput] = useState<string>(String(revPoints));
+
+  useEffect(() => {
+    if (isGodModeOpen) {
+      setPointsInput(String(revPoints));
+      setCryptoValue(String(demoHoldings[cryptoSymbol] || 0));
+    }
+  }, [isGodModeOpen, revPoints, demoHoldings, cryptoSymbol]);
 
   if (!isGodModeOpen) return null;
 
@@ -227,6 +252,92 @@ export const GodModeDrawer: React.FC = () => {
               >
                 Apply Balances
               </button>
+            </div>
+
+            {/* Section 1b: Crypto & RevPoints */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+                Crypto & RevPoints
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#191C20] border border-white/[0.05] space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold text-neutral-400 block">
+                    Crypto Holding (RON value)
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Crypto asset"
+                      value={cryptoSymbol}
+                      onChange={(e) => {
+                        const sym = e.target.value;
+                        setCryptoSymbol(sym);
+                        setCryptoValue(String(demoHoldings[sym] || 0));
+                      }}
+                      className="bg-[#121417] text-white text-xs px-2.5 py-2 rounded-xl border border-white/[0.08]"
+                    >
+                      {cryptoAssets.map((a) => (
+                        <option key={a.symbol} value={a.symbol}>
+                          {a.symbol} ({a.name})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={cryptoValue}
+                      onChange={(e) => setCryptoValue(e.target.value)}
+                      className="min-w-0 flex-1 bg-[#121417] text-white font-mono text-xs px-2.5 py-2 rounded-xl border border-white/[0.08]"
+                      placeholder="RON"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const v = parseFloat(cryptoValue);
+                        if (!Number.isFinite(v) || v < 0) return;
+                        sound.playSuccessSound();
+                        setCryptoHolding(cryptoSymbol, v);
+                        setSavedSuccess(true);
+                        setTimeout(() => setSavedSuccess(false), 2000);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white"
+                    >
+                      Set
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-2 border-t border-white/[0.05]">
+                  <label className="text-[11px] font-semibold text-neutral-400 block">
+                    RevPoints Balance
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={pointsInput}
+                      onChange={(e) => setPointsInput(e.target.value)}
+                      className="min-w-0 flex-1 bg-[#121417] text-white font-mono text-xs px-2.5 py-2 rounded-xl border border-white/[0.08]"
+                      placeholder="Points"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const p = parseFloat(pointsInput);
+                        if (!Number.isFinite(p) || p < 0) return;
+                        sound.playSuccessSound();
+                        setRevPoints(p);
+                        setSavedSuccess(true);
+                        setTimeout(() => setSavedSuccess(false), 2000);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white"
+                    >
+                      Set
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Section 2: Quick Preset Injectors */}
@@ -402,9 +513,25 @@ export const GodModeDrawer: React.FC = () => {
               <div className="max-h-64 overflow-y-auto space-y-2">
                 <AnimatePresence initial={false}>
                   {transactions.filter((tx) => tx.title.toLowerCase().includes(historyQuery.toLowerCase())).map((tx) => (
-                    <motion.div key={tx.id} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} className="flex items-center gap-2 rounded-xl bg-white/5 p-3 overflow-hidden">
-                      <div className="min-w-0 flex-1"><p className="text-xs truncate">{tx.title}</p><small className="text-neutral-400">{tx.date} · {formatCurrencyAmount(tx.amount, tx.currency)}</small></div>
-                      <button type="button" aria-label={`Delete ${tx.title}`} onClick={() => deleteHistoryTransaction(tx.id)} className="text-xs text-red-400 bg-red-500/10 rounded-lg p-2">Delete</button>
+                    <motion.div key={tx.id} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} className="rounded-xl bg-white/5 p-3 space-y-2 overflow-hidden">
+                      <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1"><p className="text-xs truncate">{tx.title}</p><small className="text-neutral-400">{tx.date} · {tx.timestamp} · {formatCurrencyAmount(tx.amount, tx.currency)}</small></div>
+                        <button type="button" aria-label={`Delete ${tx.title}`} onClick={() => deleteHistoryTransaction(tx.id)} className="text-xs text-red-400 bg-red-500/10 rounded-lg p-2">Delete</button>
+                      </div>
+                      <input
+                        aria-label={`Change date for ${tx.title}`}
+                        type="datetime-local"
+                        value={toLocalDateTimeInput(tx.rawDate)}
+                        onChange={(e) => {
+                          if (!e.target.value) return;
+                          const next = new Date(e.target.value).getTime();
+                          if (Number.isFinite(next)) {
+                            updateTransactionDate(tx.id, next);
+                            sound.playKeypadClick();
+                          }
+                        }}
+                        className="w-full bg-[#121417] text-neutral-200 text-xs px-2.5 py-1.5 rounded-lg border border-white/[0.08]"
+                      />
                     </motion.div>
                   ))}
                 </AnimatePresence>

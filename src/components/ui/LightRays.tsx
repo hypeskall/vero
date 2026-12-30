@@ -27,7 +27,11 @@ const paths: Record<string, Beam[]> = {
     [84, 532, 167, 441, 298, 323, 454, 164],
   ],
   crypto: [[-32, -40, 337, 71, 253, 17, 374, 480]],
-  chat: [[-40, 430, 155, 506, 320, 504, 420, 446]],
+  payments: [
+    [-60, 110, 80, 30, 230, 95, 420, 165],
+    [-40, 210, 140, 130, 290, 45, 440, 100],
+  ],
+  chat: [[-40, 315, 118, 362, 266, 362, 424, 318]],
   welcome: [[-40, 425, 126, 488, 274, 483, 420, 441]],
 };
 // Paint nested soft strokes into one small surface. No per-frame blur passes.
@@ -74,8 +78,10 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
             : palette === "blue"
               ? 228
               : theme === "welcome" || theme === "chat"
-                ? 232
-                : pink
+                ? 234
+                : theme === "payments"
+                  ? 218 + 52 * Math.sin(phase + index * 2.1)
+                  : pink
                   ? 285 + 17 * Math.sin(phase)
                   : theme === "crypto"
                     ? 213
@@ -112,20 +118,20 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
           ctx!.lineWidth = width;
           ctx!.stroke(path);
         }
-        const intensity = diffuse ? 0.36 : theme === "RON" ? 1.16 : 1;
-        const spread = diffuse ? 260 : (theme === "RON" ? 52 : 34) + strength * 179;
+        const intensity = diffuse ? 0.36 : theme === "payments" ? 0.62 : theme === "chat" ? 1.3 : theme === "RON" ? 1.16 : 1;
+        const spread = diffuse ? 260 : theme === "payments" ? 230 + strength * 70 : theme === "chat" ? 140 + strength * 60 : (theme === "RON" ? 52 : 34) + strength * 179;
         for (let i = 32; i > 0; i--)
           stroke(
             spread * (i / 23) ** 1.6,
             intensity * (0.006 + 0.061 * (1 - i / 33)),
             gradient,
           );
-        if (!diffuse) {
+        if (!diffuse && theme !== "payments") {
           const core = ctx.createLinearGradient(0, 0, 384, 0);
           for (let i = 0; i <= 6; i++) {
             const v =
-              theme === "welcome"
-                ? 0.93
+              theme === "welcome" || theme === "chat"
+                ? 0.96
                 : 0.5 + 0.5 * Math.cos(phase + (0.5 - i / 6) * 1.55);
             core.addColorStop(
               i / 6,
@@ -133,7 +139,7 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
             );
           }
           for (let i = 16; i > 0; i--)
-            stroke((3 + strength * 35) * (i / 12) ** 1.65, 0.093, core);
+            stroke((theme === "chat" ? 28 : 3 + strength * 35) * (i / 12) ** 1.65, theme === "chat" ? 0.14 : 0.093, core);
         }
       });
     };

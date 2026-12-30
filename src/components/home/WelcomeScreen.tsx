@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useRevolutStore } from "@/store/useRevolutStore";
 import { LightRays } from "@/components/ui/LightRays";
+import { FaceIdIsland } from "@/components/home/FaceIdIsland";
 
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   const portrait = useRevolutStore((s) => s.localProfile?.photo);
@@ -31,7 +32,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   }, [check, verify]);
   useEffect(() => {
     if (check) return;
-    const timer = window.setTimeout(onDone, reduced ? 0 : 2160);
+    const timer = window.setTimeout(onDone, reduced ? 0 : 2320);
     return () => window.clearTimeout(timer);
   }, [onDone, reduced, check]);
   return (
@@ -44,9 +45,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
     >
       <LightRays theme="welcome" />
       <strong className="launch-word">Revolut</strong>
-      <div className="launch-spark" aria-hidden="true">
-        ✦
-      </div>
+      <FaceIdIsland />
       <motion.div
         className="welcome-identity"
         initial={{ opacity: 0, y: 12 }}

@@ -5,6 +5,7 @@ import {
   presentationTransactions,
   presentationCards,
 } from "@/data/presentation";
+import { friendContacts } from "@/data/friends";
 import { demoAssets } from "@/data/assets";
 import { exchangeRate, roundMoney, transactionDate } from "@/utils/finance";
 import { Account, BankCard, Contact, Currency, Transaction } from "@/types";
@@ -187,6 +188,9 @@ interface RevolutState {
 
   // God Mode Operations
   overrideBalance: (currency: Currency, newBalance: number) => void;
+  updateTransactionDate: (id: string, rawDate: number) => void;
+  setCryptoHolding: (symbol: string, ronValue: number) => void;
+  setRevPoints: (points: number) => void;
   injectCustomTransaction: (
     tx: Partial<Transaction> & { amount: number; title: string },
     historyOnly?: boolean,
@@ -270,6 +274,7 @@ function releaseDefaults() {
   const {balance,...profile} = parseProfile(JSON.stringify(require("@/data/public-demo.json")));
   return {
     ...profile,
+    contacts: friendContacts,
     accounts: {
       RON: {...DEFAULT_ACCOUNTS.RON,balance},
       EUR: {...DEFAULT_ACCOUNTS.EUR,balance:0},
@@ -1271,6 +1276,47 @@ export const useRevolutStore = create<RevolutState>()(
         });
       },
 
+      updateTransactionDate: (id, rawDate) => {
+        if (!Number.isFinite(rawDate)) return;
+        const d = new Date(rawDate);
+        const timeStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        const dateStr = transactionDate(rawDate);
+        set((state) => ({
+          transactions: state.transactions
+            .map((tx) =>
+              tx.id === id
+                ? { ...tx, rawDate, date: dateStr, timestamp: timeStr }
+                : tx,
+            )
+            .sort((a, b) => b.rawDate - a.rawDate),
+          selectedTransactionDetail:
+            state.selectedTransactionDetail?.id === id
+              ? {
+                  ...state.selectedTransactionDetail,
+                  rawDate,
+                  date: dateStr,
+                  timestamp: timeStr,
+                }
+              : state.selectedTransactionDetail,
+        }));
+      },
+
+      setCryptoHolding: (symbol, ronValue) => {
+        if (!Number.isFinite(ronValue) || ronValue < 0) return;
+        const rounded = roundMoney(ronValue);
+        set((state) => ({
+          demoHoldings: {
+            ...state.demoHoldings,
+            [symbol]: rounded,
+          },
+        }));
+      },
+
+      setRevPoints: (points) => {
+        if (!Number.isFinite(points) || points < 0) return;
+        set({ revPoints: roundMoney(points) });
+      },
+
       injectCustomTransaction: (txData, historyOnly = false) => {
         const state = get();
         const now = new Date(txData.rawDate ?? Date.now());
@@ -1372,9 +1418,12 @@ export const useRevolutStore = create<RevolutState>()(
     {
       // Each profile owns its ledger, chats, reminders and settings.
       name: isPersonalStorage() ? personalKey : defaults ? "public-demo-v1" : "revolut_simulator_storage_v2",
-      version: 8,
+      version: 9,
       migrate: (persisted, version) => {
         const old = persisted as Partial<RevolutState>;
+        if (version < 9) {
+          old.contacts = friendContacts;
+        }
         if (version < 8 && old.cards) {
           old.cards = old.cards.map(card =>
             card.id === "card-lavender" && card.name === "Max · Lavender"

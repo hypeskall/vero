@@ -127,6 +127,16 @@ export function ReferenceTools({
     range = Math.max(1, max - min);
   const y = (v: number) => 70 - ((v - min) / range) * 55;
   const line = days.map((v, i) => `${i * 10},${y(v)}`).join(" ");
+  const currentIdx =
+    period === "This month"
+      ? Math.max(
+          0,
+          Math.min(
+            30,
+            Math.floor(((now.getTime() - chartStart) / chartRange) * 31),
+          ),
+        )
+      : 30;
   const money = (v: number) =>
     formatCurrencyAmount(v, selectedCurrency, { showDecimalsIfZero: false });
   const incomeBars = Array.from({ length: 5 }, (_, i) =>
@@ -134,9 +144,12 @@ export function ReferenceTools({
       .filter(
         (t) =>
           t.amount > 0 &&
-          Math.min(
-            4,
-            Math.floor(((t.rawDate - chartStart) / chartRange) * 5),
+          Math.max(
+            0,
+            Math.min(
+              4,
+              Math.floor(((t.rawDate - chartStart) / chartRange) * 5),
+            ),
           ) === i,
       )
       .reduce((a, t) => a + t.amount, 0),
@@ -357,10 +370,21 @@ export function ReferenceTools({
               <strong>
                 {money(slide === 0 ? spent : slide === 1 ? income : net)}
               </strong>
-              {slide === 0 && period !== "All time" && (
+              {slide === 0 && period !== "All time" && spendingChange !== 0 && (
                 <small className={spendingChange > 0 ? "negative" : "positive"}>
-                  {spendingChange >= 0 ? "▲" : "▼"}{" "}
+                  {spendingChange > 0 ? "▲" : "▼"}{" "}
                   {money(Math.abs(spendingChange))}
+                </small>
+              )}
+              {slide === 1 && period !== "All time" && incomeChange !== 0 && (
+                <small className={incomeChange > 0 ? "positive" : "negative"}>
+                  {incomeChange > 0 ? "▲" : "▼"}{" "}
+                  {money(Math.abs(incomeChange))}
+                </small>
+              )}
+              {slide === 2 && (
+                <small className={net >= 0 ? "positive" : "negative"}>
+                  {net >= 0 ? "⊕ Positive" : "⊖ Negative"}
                 </small>
               )}
             </div>
@@ -375,7 +399,12 @@ export function ReferenceTools({
                 stroke="#93adff"
                 strokeWidth="1.7"
               />
-              <circle cx="0" cy={y(days[0])} r="3.6" fill="#ff516b" />
+              <circle
+                cx={currentIdx * 10}
+                cy={y(days[currentIdx])}
+                r="3.6"
+                fill="#ff516b"
+              />
             </svg>
             <div className="analytics-days">
               {[1, 6, 11, 16, 21, 26, 31].map((d) => (
@@ -493,7 +522,10 @@ export function ReferenceTools({
             {summary.moved !== 0 && (
               <div>
                 <span>Moves & excluded activity</span>
-                <strong>{money(summary.moved)}</strong>
+                <strong>
+                  {summary.moved > 0 ? "+" : ""}
+                  {money(summary.moved)}
+                </strong>
               </div>
             )}
             <div>

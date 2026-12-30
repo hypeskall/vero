@@ -336,7 +336,7 @@ export function PersonalHome({
                   ) : (
                     <>
                       <h1>
-                       · Personal · {kind === "all" ? "All accounts" : kind}
+                        Personal · {kind === "all" ? "All accounts" : kind}
                       </h1>
                       <div
                         className="reference-amount"

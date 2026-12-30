@@ -283,7 +283,7 @@ export function ContactChatScreen({
                     >
                       <span className="chat-payment-label">
                         {entry.item.isSender ? <SendGlyph /> : <RequestGlyph />}
-                        Demo · {entry.item.isSender ? "You sent" : "You received"}
+                        {entry.item.isSender ? "You sent" : "You received"}
                       </span>
                       <strong>
                         {formatCurrencyAmount(
@@ -292,9 +292,7 @@ export function ContactChatScreen({
                           { showDecimalsIfZero: false },
                         )}
                       </strong>
-                      {entry.item.isSender && (
-                        <p>{entry.item.note || "transfer"}</p>
-                      )}
+                      {entry.item.note && <p>{entry.item.note}</p>}
                       <time>{entry.item.timeLabel}</time>
                     </motion.div>
                   ) : (

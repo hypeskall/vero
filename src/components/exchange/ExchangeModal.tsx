@@ -93,7 +93,7 @@ export const ExchangeModal = () => {
       {phase === "done" ? (
         <motion.div initial={{ opacity: 0, scale: 0.94, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="move-success">
           <OfficialIcon name="check-success" />
-          <h2>Demo exchange</h2>
+          <h2>Exchange</h2>
           <p>
             {formatCurrencyAmount(value, from)} →{" "}
             {formatCurrencyAmount(received, to)}
@@ -230,7 +230,7 @@ export const ExchangeModal = () => {
                   }
                 }}
               >
-                {phase === "review" ? "Confirm demo exchange" : "Review order"}
+                {phase === "review" ? "Confirm exchange" : "Review order"}
               </button>
             </div>
             {phase === "entry" && (

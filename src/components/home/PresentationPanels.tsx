@@ -226,7 +226,7 @@ export function PresentationPanels({
       {panel === "notifications" && (
         <>
           <label className="presentation-toggle">
-            Demo payment notifications
+          Payment notifications
             <input
               type="checkbox"
               checked={state.notificationsEnabled}
@@ -279,7 +279,7 @@ export function PresentationPanels({
               );
               if (permission === "granted")
                 new Notification("Revolut prototype", {
-                  body: "This is a demo notification.",
+                  body: "This is a notification.",
                   icon: "/icon-192.png",
                 });
             }}
@@ -300,7 +300,7 @@ export function PresentationPanels({
             >
               <Bell />
               <span>
-                <strong>Demo · {item.title}</strong>
+                <strong> {item.title}</strong>
                 <small>{item.message}</small>
               </span>
               {!item.read && <i />}
@@ -453,7 +453,7 @@ export function PresentationPanels({
           {[
             {
               title: "Adding money",
-              body: "Open Home → Add money, enter an amount, select a demo card and review the top-up.",
+              body: "Open Home → Add money, enter an amount, select a card and review the top-up.",
             },
             {
               title: "Transfers",
@@ -575,7 +575,7 @@ export function NotificationToast() {
             }}
           >
             <div className="notification-heading">
-              <strong>Revolut · Demo</strong>
+              <strong>Revolut</strong>
               <time>now</time>
             </div>
             <span>

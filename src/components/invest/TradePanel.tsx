@@ -117,7 +117,7 @@ export function TradePanel({ kind }: { kind: "invest" | "crypto" }) {
                 Order type<strong>Market</strong>
               </p>
               <p>
-                Fixed demo price
+                Fixed price
                 <strong>{formatCurrencyAmount(selected.price, "RON")}</strong>
               </p>
               <p>
@@ -132,8 +132,6 @@ export function TradePanel({ kind }: { kind: "invest" | "crypto" }) {
               </p>
             </div>
             <small>
-              This order uses fictional holdings and a fixed demonstration
-              price.
             </small>
             {error && <p role="alert">{error}</p>}
             <button

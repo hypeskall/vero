@@ -159,7 +159,7 @@ export function ContactChatScreen({
             contact.id,
             amount,
             currency,
-            note || "Demo transfer",
+            note || "transfer",
           );
         setProcessing(false);
         if (!result.success) {
@@ -205,7 +205,7 @@ export function ContactChatScreen({
         <BackGlyph />
       </button>
       <div>
-        <h1>{review ? "Review demo transfer" : live.name}</h1>
+        <h1>{review ? "Review transfer" : live.name}</h1>
         {!review && (
           <p>
             {live.revtag
@@ -293,7 +293,7 @@ export function ContactChatScreen({
                         )}
                       </strong>
                       {entry.item.isSender && (
-                        <p>{entry.item.note || "Demo transfer"}</p>
+                        <p>{entry.item.note || "transfer"}</p>
                       )}
                       <time>{entry.item.timeLabel}</time>
                     </motion.div>
@@ -313,7 +313,7 @@ export function ContactChatScreen({
                       {entry.item.requestedAmount && (
                         <span className="chat-payment-label">
                           <RequestGlyph />
-                          Demo · Requested{" "}
+                          Requested{" "}
                           {formatCurrencyAmount(
                             entry.item.requestedAmount,
                             entry.item.currency || "RON",
@@ -574,7 +574,7 @@ export function ContactChatScreen({
               key="review"
               role="dialog"
               aria-modal="true"
-              aria-label="Review demo transfer"
+              aria-label="Review transfer"
               className="transfer-review no-scrollbar"
               initial={reduced ? false : { x: "100%" }}
               animate={{ x: 0 }}
@@ -601,8 +601,8 @@ export function ContactChatScreen({
                     <p>{live.name.toUpperCase()}</p>
                     {bank && (
                       <>
-                        <p className="transfer-demo-iban">
-                          RO00 DEMO 0000 0000 0000 0000
+                        <p className="transfer-iban">
+                          RO00 0200 0000 0000 0000 0000
                         </p>
                         <p>{live.badge === "BT" ? "Banca Transilvania" : "Salt Bank"}</p>
                       </>
@@ -625,7 +625,7 @@ export function ContactChatScreen({
                 </section>
                 <section className="transfer-reference">
                   <div>
-                    <span>Demo · Reference</span>
+                    <span>Reference</span>
                     <button
                       onClick={() => {
                         setStage("amount");
@@ -635,7 +635,7 @@ export function ContactChatScreen({
                       Edit
                     </button>
                   </div>
-                  <p>{note || "Demo transfer"}</p>
+                  <p>{note || "transfer"}</p>
                 </section>
                 <section className="transfer-breakdown">
                   <div>

@@ -86,7 +86,7 @@ export function TransactionDetailSheet() {
             <X />
           </button>
           <span {...gesture.handle}>
-            {pinned ? tx.title + " · " : ""}Demo activity
+            {pinned ? tx.title + " · " : ""}Activity
           </span>
           <button
             aria-label="Activity options"
@@ -104,7 +104,7 @@ export function TransactionDetailSheet() {
                 state.setUiPanel("activity");
               }}
             >
-              View all demo activity →
+              View all activity →
             </button>
           </div>
         )}
@@ -114,7 +114,7 @@ export function TransactionDetailSheet() {
           <h1>{tx.title}</h1>
           <strong>{money(tx.amount)}</strong>
           <p>
-            {transactionDate(tx.rawDate)} · {tx.timestamp} · Demo
+            {transactionDate(tx.rawDate)} · {tx.timestamp} 
           </p>
           {merchant && (
             <button onClick={() => showSplit(!split)}>⇆　Split bill</button>
@@ -153,7 +153,7 @@ export function TransactionDetailSheet() {
                 ? "Pending · May be reversed"
                 : tx.status === "reverted"
                   ? "Reversed"
-                  : "Completed · Demo"}
+                  : "Completed "}
             </b>
           </div>
           {person && (
@@ -183,7 +183,7 @@ export function TransactionDetailSheet() {
           <details>
             <summary>Statement</summary>
             <p>
-              Demo entry · {new Date(tx.rawDate).toLocaleDateString()} ·{" "}
+             entry · {new Date(tx.rawDate).toLocaleDateString()} ·{" "}
               {tx.subtitle} · {money(tx.amount)}
             </p>
           </details>

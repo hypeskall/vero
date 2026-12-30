@@ -336,7 +336,7 @@ export function PersonalHome({
                   ) : (
                     <>
                       <h1>
-                        Demo · Personal · {kind === "all" ? "All accounts" : kind}
+                       · Personal · {kind === "all" ? "All accounts" : kind}
                       </h1>
                       <div
                         className="reference-amount"
@@ -449,7 +449,7 @@ export function PersonalHome({
                           {state.localProfile ? (
                             <button onClick={() => state.setUiPanel("plan")}>
                               <strong>You hit a 7-day streak</strong>
-                              <span>Explore two months of Premium in the demo.</span>
+                              <span>Explore two months of Premium in the app.</span>
                               <i aria-hidden="true">Revolut</i>
                             </button>
                           ) : (

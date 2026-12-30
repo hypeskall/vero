@@ -49,7 +49,7 @@ export function DeviceSettings() {
           }
         }}
       >
-        {active ? "Disable startup check" : "Set up demo passkey"}
+        {active ? "Disable startup check" : "Set up passkey"}
       </button>
       {message && <p role="status">{message}</p>}
     </section>

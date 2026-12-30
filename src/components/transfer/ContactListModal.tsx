@@ -138,7 +138,7 @@ export function ContactListModal({
                 <strong>{contact.name}</strong>
                 <span>
                   {transfer
-                    ? `${transfer.isSender ? "Demo · You sent" : "Demo · Sent you"} ${formatCurrencyAmount(transfer.amount, transfer.currency, { showDecimalsIfZero: false })}`
+                    ? `${transfer.isSender ? "You sent" : " Sent you"} ${formatCurrencyAmount(transfer.amount, transfer.currency, { showDecimalsIfZero: false })}`
                     : "Start a conversation"}
                 </span>
               </span>

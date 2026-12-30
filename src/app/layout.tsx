@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Revo Demo",
+    title: "Revo",
   },
   formatDetection: {
     telephone: false,

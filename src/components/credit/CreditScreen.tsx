@@ -134,21 +134,21 @@ export function CreditScreen() {
                 e.preventDefault();
                 answer(
                   /term|months/i.test(query)
-                    ? "Open Apply now and change the months in the demo calculator."
+                    ? "Open Apply now and change the months in the calculator."
                     : /payment|amount/i.test(query)
                       ? "The calculator shows " +
                         repayment.toFixed(2) +
                         " lei per month for " +
                         months +
                         " months."
-                      : "This offline demo can explain the term or sample payment.",
+                      : ".",
                 );
                 ask("");
               }}
             >
               <input
                 aria-label="Ask AIR"
-                placeholder="Ask AIR · local demo"
+                placeholder="Ask AIR · Online"
                 value={query}
                 onChange={(e) => ask(e.target.value)}
               />

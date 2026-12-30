@@ -190,7 +190,7 @@ export function AddMoneyModal() {
           <ChevronDown />
         </button>
         <div className="reference-arrival">
-          <p>{error || "Demo · No money will move"}</p>
+          <p>{error || ""}</p>
           <button
             className="reference-pay"
             disabled={!current || !amount || amount > 999999999}
@@ -265,7 +265,7 @@ export function AddMoneyModal() {
                 const failure = state.addMoney(
                   amount,
                   state.activeCurrency,
-                  "Demo card",
+                  "Card",
                   id,
                 );
                 if (failure) setError(failure);
@@ -347,7 +347,7 @@ function FundingPicker({
         >
           <X />
         </button>
-        <p>Demo top-up</p>
+        <p>Top-up</p>
         <h2>{amount}</h2>
         <div
           className="funding-stack"
@@ -450,7 +450,7 @@ function FundingPicker({
               className="reference-pay"
               onClick={() => confirm(available[center].id)}
             >
-              {review ? "Add demo funds" : "Use this card"}
+              {review ? "Add funds" : "Use this card"}
             </button>
           </>
         ) : (

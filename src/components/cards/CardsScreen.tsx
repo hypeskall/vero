@@ -298,7 +298,7 @@ export function CardsScreen({
               className="card-details-fields"
             >
               {[
-                { label: "Demo card number", value: card.fullNumber },
+                { label: "Card number", value: card.fullNumber },
                 { label: "Expiry date", value: card.expiry },
                 { label: "CVV", value: card.cvv },
               ].map((item) => (
@@ -413,7 +413,7 @@ export function CardsScreen({
               <CardPreview card={card} details />
               <p>
                 {terminate
-                  ? "This demo card will be archived. Its transaction history stays saved. You can restore it from Wallet."
+                  ? "This Card will be archived. Its transaction history stays saved. You can restore it from Wallet."
                   : "Card preview. Adding a payment card to Apple Wallet requires the native bank app."}
               </p>
               {terminate && (
@@ -423,7 +423,7 @@ export function CardsScreen({
                     setTerminate(false);
                   }}
                 >
-                  Terminate demo card
+                  Terminate Card
                 </button>
               )}
               <button

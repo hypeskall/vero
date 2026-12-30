@@ -353,7 +353,7 @@ export function ReferenceTools({
             <span>
               {slide === 0 ? "Spent" : slide === 1 ? "Income" : "Net cashflow"}
             </span>
-            {!txs.length&&<small>No demo activity this period</small>}<div className="analytics-total">
+            {!txs.length&&<small>No activity this period</small>}<div className="analytics-total">
               <strong>
                 {money(slide === 0 ? spent : slide === 1 ? income : net)}
               </strong>

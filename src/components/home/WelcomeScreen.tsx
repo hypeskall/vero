@@ -43,7 +43,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
       aria-label="Welcome"
     >
       <LightRays theme="welcome" />
-      <strong className="launch-word">Revo Demo</strong>
+      <strong className="launch-word">Revolut</strong>
       <div className="launch-spark" aria-hidden="true">
         ✦
       </div>
@@ -76,7 +76,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
           </button>
           {retry && <p role="status">Verification cancelled or unavailable</p>}
           <button disabled={checking} onClick={onDone}>
-            Open demo without verification
+            Open without verification
           </button>
         </div>
       )}

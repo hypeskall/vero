@@ -135,7 +135,7 @@ for (const [i, name] of Array.from(
       .join(""),
     avatarColor: "hsl(" + i * 39 + " 32% 38%)",
     phone: "",
-    iban: "RO00 DEMO 0000 0000 0000 0000",
+    iban: "RO00 0200 0000 0000 0000 0000",
     revtag: "sample" + i,
     transfers: [],
   });
@@ -160,7 +160,7 @@ export const presentationTransactions: Transaction[] = entries.map(
     currency: "RON",
     date: "Yesterday",
     location: ["carrefour", "kfc"].includes(id)
-      ? "12 Example Plaza · Demo City"
+      ? "Nufarului 30 · Oradea City"
       : undefined,
     subtitle: amount > 0 ? "Received from Bea" : "Card payment",
     ...(amount < 0 ? { cardId: "card-blood" } : {}),

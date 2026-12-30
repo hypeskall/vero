@@ -176,7 +176,7 @@ export function CryptoScreen() {
             className="reference-widget-title"
             onClick={() => open("Crypto transactions")}
           >
-            Demo transactions <OfficialIcon name="chevron-right" />
+            Transactions <OfficialIcon name="chevron-right" />
           </button>
           {activity.slice(0, 2).map((tx) => (
             <button
@@ -423,7 +423,7 @@ export function CryptoScreen() {
                 ) : (
                   <>
                     <div className="profile-share-card">
-                      demo:{symbol.toLowerCase()}:alex.demo
+                      demo:{symbol.toLowerCase()}:Rares
                     </div>
                     <p>
                       Fund this simulated holding from Personal RON. The sample

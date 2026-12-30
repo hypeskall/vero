@@ -183,7 +183,7 @@ export function PointsMenuScreen({
                       onChange={(event) => setInput(event.target.value)}
                     />
                   </label>
-                  <p>10 points / 1 lei · demo rate</p>
+                  <p>10 points / 1 lei · rate</p>
                   <p>
                     Cost:{" "}
                     {Number.isFinite(cost)
@@ -210,7 +210,7 @@ export function PointsMenuScreen({
                       }
                     }}
                   >
-                    Buy {points || 0} demo points
+                    Buy {points || 0} points
                   </button>
                 </>
               ) : (

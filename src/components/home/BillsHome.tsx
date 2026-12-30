@@ -70,14 +70,14 @@ export function BillsHome({ onNavigate }: { onNavigate: (tab: TabId) => void }) 
     {panel && panel !== 'cards' && <div className="absolute inset-0 z-[70] flex flex-col justify-end bg-black/65 backdrop-blur-sm">
       <section role="dialog" aria-modal="true" aria-label={panel==='information'?'Bills information':panel==='add'?'Add money to Bills':'Withdraw from Bills'} className="relative max-h-[90%] overflow-y-auto rounded-t-[28px] bg-[#191919] p-5 pb-8">
         <button aria-label="Close panel" onClick={()=>setPanel(null)} className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2"><X size={20}/></button>
-        {panel==='information'?<><h2 className="text-2xl mb-5">Bills</h2><p className="text-white/60 leading-relaxed">Keep money aside for regular expenses. Add money from your EUR account or withdraw it back to that account.</p><p className="mt-5">Available: {euro(state.billsBalance)} €</p><p className="mt-5 text-sm text-white/50">Sandbox pocket. No real payments are made.</p></>:<>
+        {panel==='information'?<><h2 className="text-2xl mb-5">Bills</h2><p className="text-white/60 leading-relaxed">Keep money aside for regular expenses. Add money from your EUR account or withdraw it back to that account.</p><p className="mt-5">Available: {euro(state.billsBalance)} €</p><p className="mt-5 text-sm text-white/50"></p></>:<>
           <h2 className="text-2xl mb-5 pr-10">{panel==='add'?'Add money':'Withdraw'}</h2>
           <p className="text-sm text-white/60">{panel==='add'?'EUR account → Bills':'Bills → EUR account'}</p>
           <p className="text-sm text-white/60 mt-2">Available: {euro(panel==='add'?state.accounts.EUR.balance:state.billsBalance)} €</p>
           <label className="block mt-6 text-sm">Amount in EUR<input aria-label="Amount in EUR" inputMode="decimal" type="number" min="0.01" step="0.01" value={amount} onChange={e=>{setAmount(e.target.value);setError('');}} className="block w-full bg-transparent py-3 text-4xl outline-none" placeholder="0.00"/></label>
           {error && <p role="alert" className="text-red-400 mb-3">{error}</p>}{notice && <p role="status" className="text-green-400 mb-3">{notice}</p>}
           <button className="w-full rounded-full bg-white text-black py-4 mt-3" onClick={()=>{const problem=state.moveBillsMoney(Number(amount),panel==='withdraw');if(problem)setError(problem);else{setNotice('Pocket transfer completed');setAmount('');}}}>{panel==='add'?'Add money':'Withdraw'}</button>
-          {panel==='add' && <button className="w-full text-blue-300 mt-4" onClick={()=>{setPanel(null);state.setActiveCurrency('EUR');state.setAddMoneyOpen(true);}}>Top up EUR account with demo money</button>}
+          {panel==='add' && <button className="w-full text-blue-300 mt-4" onClick={()=>{setPanel(null);state.setActiveCurrency('EUR');state.setAddMoneyOpen(true);}}>Top up EUR account with money</button>}
         </>}
       </section>
     </div>}

@@ -17,7 +17,7 @@ export function ReferenceProfile() {
   const [promo, setPromo] = useState(true);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
-  const tag = state.localProfile?.tag || "alex.demo";
+  const tag = state.localProfile?.tag || "Rares";
   const [displayName, setName] = useState(state.profileName);
   const unreadChats = state.contacts.reduce(
     (sum, c) => sum + (c.unread || 0),
@@ -175,7 +175,6 @@ export function ReferenceProfile() {
             ))}
           </div>
           <p className="reference-prototype-note">
-            Demo · Changes stay on this device. No payments are processed.
           </p>
         </>
       ) : (
@@ -186,7 +185,7 @@ export function ReferenceProfile() {
               onSubmit={(e) => {
                 e.preventDefault();
                 setMessage(
-                  "Demo only. No email was saved or sent.",
+                  ".",
                 );
               }}
             >

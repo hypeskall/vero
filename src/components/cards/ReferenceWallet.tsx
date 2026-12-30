@@ -93,7 +93,7 @@ export function ReferenceWallet() {
         </button>
         {state.cards.some((card) => card.archived) && (
           <section className="archived-cards">
-            <h2>Archived demo cards</h2>
+            <h2>Archived cards</h2>
             {state.cards
               .filter((card) => card.archived)
               .map((card) => (

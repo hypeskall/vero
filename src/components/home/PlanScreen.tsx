@@ -78,7 +78,7 @@ export function PlanScreen() {
       </div>
       {upgrade ? (
         <section className="plan-card plan-options">
-          <h2>Choose your demo plan</h2>
+          <h2>Choose your plan</h2>
           {["Standard", "Plus", "Premium", "Metal", "Ultra"].map((plan) => (
             <button
               key={plan}

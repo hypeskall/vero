@@ -247,7 +247,7 @@ export function HubScreen() {
           </section>
           <section className="points-activity-panel">
             <h2>
-              Demo transactions <OfficialIcon name="chevron-right" />
+              Transactions <OfficialIcon name="chevron-right" />
             </h2>
             {state.transactions
               .filter(
@@ -461,8 +461,7 @@ export function HubScreen() {
                 Points booster<b>5 points / 50 lei</b>
               </div>
               <p>
-                Illustrative offer · No points are awarded on external sites in
-                this demo.
+               .
               </p>
             </section>
             <h2>How it works</h2>

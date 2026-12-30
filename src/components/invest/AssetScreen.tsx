@@ -158,7 +158,7 @@ export function AssetScreen({ kind }: { kind: "invest" | "crypto" }) {
                 <small>
                   {view === "Portfolio"
                     ? "Allocated value"
-                    : "Fixed demo quote"}
+                    : "Fixed quote"}
                 </small>
               </span>
             </motion.button>

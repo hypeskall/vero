@@ -82,7 +82,7 @@ export default function App() {
   if (!mounted) {
     return (
       <MobileFrame>
-        <div className="welcome-screen" aria-label="Loading app"><strong className="launch-word">Revo Demo</strong></div>
+        <div className="welcome-screen" aria-label="Loading app"><strong className="launch-word">Revolut</strong></div>
       </MobileFrame>
     );
   }

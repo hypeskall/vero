@@ -1154,8 +1154,9 @@
   z-index: 22;
 }
 .reference-header.is-scrolled {
-  backdrop-filter: blur(16px);
-  background: linear-gradient(#17232690, #18262d30);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: transparent;
   padding-bottom: 3cqw;
   margin-bottom: -3cqw;
 }

@@ -38,14 +38,15 @@
   padding-top: max(15cqw, env(safe-area-inset-top));
   isolation: isolate;
 }
-.app-phone .reference-header:before {
+.app-phone .reference-header:before,
+.app-phone .reference-header.is-scrolled:before {
   content: "";
   position: absolute;
   inset: 0 0 -3cqw;
   z-index: -1;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: transparent;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent !important;
   pointer-events: none;
 }
 .app-phone .reference-actions button:active i,
@@ -125,25 +126,66 @@
   right: 0;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   pointer-events: none;
-  z-index: 10;
+  z-index: 20;
 }
-.faceid-pill-fallback {
-  width: 32.06cqw;
-  height: 9.41cqw;
-  border-radius: 5cqw;
-  background: #000;
-}
-.faceid-video-canvas {
-  width: 32.5cqw;
-  height: 32.5cqw;
-  border-radius: 28%;
+.faceid-island {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  border: none;
+  box-shadow: none;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.12s ease;
+  transform-origin: top center;
 }
-.faceid-video-canvas.is-ready {
-  opacity: 1;
+.faceid-ring-wrap {
+  position: relative;
+  width: 62%;
+  height: 62%;
+  display: grid;
+  place-items: center;
+  perspective: 220px;
+}
+.faceid-aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(103, 245, 120, 0.38) 0%, rgba(103, 245, 120, 0.12) 52%, transparent 74%);
+  animation: faceid-aura 1.05s ease-in-out infinite;
+}
+.faceid-orbit {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 2.4px solid #67f578;
+  box-shadow: 0 0 8px rgba(103, 245, 120, 0.72), inset 0 0 6px rgba(103, 245, 120, 0.25);
+}
+.faceid-orbit.orbit-a {
+  animation: faceid-orbit-a 0.9s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+}
+.faceid-orbit.orbit-b {
+  animation: faceid-orbit-b 0.9s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+}
+.faceid-check {
+  width: 64%;
+  height: 64%;
+  filter: drop-shadow(0 0 6px rgba(103, 245, 120, 0.55));
+}
+@keyframes faceid-orbit-a {
+  0% { transform: rotateZ(-16deg) rotateY(70deg) scale(0.88); opacity: 0.9; }
+  45% { transform: rotateZ(20deg) rotateX(58deg) scale(1); opacity: 1; }
+  100% { transform: rotateZ(0deg) rotateY(0deg) scale(1); opacity: 1; }
+}
+@keyframes faceid-orbit-b {
+  0% { transform: rotateZ(16deg) rotateX(68deg) scale(0.9); opacity: 0.85; }
+  48% { transform: rotateZ(-14deg) rotateY(56deg) scale(1); opacity: 1; }
+  100% { transform: rotateZ(0deg) rotateX(0deg) scale(1); opacity: 1; }
+}
+@keyframes faceid-aura {
+  0%, 100% { opacity: 0.7; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 .app-phone .welcome-screen .light-rays {
   translate: 0 7cqw;
@@ -905,8 +947,9 @@
   background: radial-gradient(ellipse at top, #27209a, #090919 70%);
 }
 .app-phone .reference-header.is-scrolled:before {
-  background: #0b0b15bb;
-  mask-image: linear-gradient(black 88%, transparent);
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 .reference-wallet .offer-tile {
   width: 100%;
@@ -1053,8 +1096,9 @@
   background: radial-gradient(ellipse at top, #27209a, #090919 70%);
 }
 .app-phone .reference-header.is-scrolled:before {
-  background: #0b0b15bb;
-  mask-image: linear-gradient(black 88%, transparent);
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 .reference-wallet .offer-tile {
   width: 100%;

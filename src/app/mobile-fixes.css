@@ -75,9 +75,9 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #080e2399;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .reference-header > button {
   flex-shrink: 0;

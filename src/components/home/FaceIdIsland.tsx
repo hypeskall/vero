@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 /**
- * Renders the user-supplied HQ Apple Face ID video (/face-id.mp4) cropped to
- * the Dynamic Island squircle and keyed onto a transparent canvas at iPhone 15 scale.
+ * Renders the user-supplied HQ Apple Face ID video (/face-id.mp4) aligned to
+ * the iPhone 15 Dynamic Island with aggressive white-fringe removal.
  */
 export function FaceIdIsland() {
   const reduced = useReducedMotion();
@@ -37,6 +37,7 @@ export function FaceIdIsland() {
         maxX = 0,
         maxY = 0;
       const yLimit = Math.floor(vh * 0.88);
+      // Locate the centered white square first
       for (let y = 0; y < yLimit; y += 2) {
         for (let x = 0; x < vw; x += 2) {
           const i = (y * vw + x) * 4;
@@ -49,6 +50,33 @@ export function FaceIdIsland() {
         }
       }
       if (maxX > minX + 40 && maxY > minY + 40) {
+        // Refine to the dark squircle inside that white square so zero white border enters
+        let sMinX = maxX,
+          sMinY = maxY,
+          sMaxX = minX,
+          sMaxY = minY;
+        for (let y = minY; y <= maxY; y += 2) {
+          for (let x = minX; x <= maxX; x += 2) {
+            const i = (y * vw + x) * 4;
+            if (data[i] < 40 && data[i + 1] < 40 && data[i + 2] < 40) {
+              if (x < sMinX) sMinX = x;
+              if (x > sMaxX) sMaxX = x;
+              if (y < sMinY) sMinY = y;
+              if (y > sMaxY) sMaxY = y;
+            }
+          }
+        }
+        if (sMaxX > sMinX + 30 && sMaxY > sMinY + 30) {
+          const size = Math.max(sMaxX - sMinX, sMaxY - sMinY);
+          const cx = (sMinX + sMaxX) / 2;
+          const cy = (sMinY + sMaxY) / 2;
+          return {
+            x: Math.max(0, Math.round(cx - size / 2)),
+            y: Math.max(0, Math.round(cy - size / 2)),
+            w: Math.min(vw, Math.round(size)),
+            h: Math.min(vh, Math.round(size)),
+          };
+        }
         const size = Math.max(maxX - minX, maxY - minY);
         const cx = (minX + maxX) / 2;
         const cy = (minY + maxY) / 2;
@@ -89,12 +117,14 @@ export function FaceIdIsland() {
           const r = d[i],
             g = d[i + 1],
             b = d[i + 2];
-          // Key out white box background while keeping black island + green rings crisp
+          const isGreen = g - Math.max(r, b) > 16;
+          if (isGreen) continue;
           const minC = Math.min(r, g, b);
-          if (minC > 210) {
+          // Aggressively strip white & anti-aliased grey halo pixels
+          if (minC > 95) {
             d[i + 3] = 0;
-          } else if (minC > 150 && g - Math.max(r, b) < 25) {
-            d[i + 3] = Math.round(((210 - minC) / 60) * 255);
+          } else if (minC > 42) {
+            d[i + 3] = Math.round(((95 - minC) / 53) * 255);
           }
         }
         ctx.putImageData(frame, 0, 0);

@@ -43,8 +43,9 @@
   position: absolute;
   inset: 0 0 -3cqw;
   z-index: -1;
-  backdrop-filter: blur(14px);
-  mask-image: linear-gradient(black 70%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: transparent;
   pointer-events: none;
 }
 .app-phone .reference-actions button:active i,
@@ -119,7 +120,7 @@
 }
 .faceid-island-anchor {
   position: absolute;
-  top: max(1.6cqw, env(safe-area-inset-top));
+  top: 2.8cqw;
   left: 0;
   right: 0;
   display: flex;
@@ -130,14 +131,14 @@
 .faceid-pill-fallback {
   width: 32.06cqw;
   height: 9.41cqw;
-  margin-top: 1.2cqw;
   border-radius: 5cqw;
   background: #000;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .faceid-video-canvas {
-  width: 35cqw;
-  height: 35cqw;
+  width: 32.5cqw;
+  height: 32.5cqw;
+  border-radius: 28%;
+  overflow: hidden;
   opacity: 0;
   transition: opacity 0.12s ease;
 }

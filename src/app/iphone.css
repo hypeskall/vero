@@ -38,15 +38,13 @@
   padding-top: max(15cqw, env(safe-area-inset-top));
   isolation: isolate;
 }
-.app-phone .reference-header:before,
-.app-phone .reference-header.is-scrolled:before {
+.app-phone .reference-header:before {
   content: "";
   position: absolute;
   inset: 0 0 -3cqw;
   z-index: -1;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: transparent !important;
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(black 70%, transparent);
   pointer-events: none;
 }
 .app-phone .reference-actions button:active i,
@@ -935,8 +933,8 @@
 }
 
 .app-phone .light-rays canvas {
-  filter: none !important;
-  transform: none !important;
+  filter: blur(1.6px);
+  transform: scaleX(1.014);
 }
 .app-phone .reference-iban,
 .reference-crypto-hero,
@@ -1008,9 +1006,8 @@
   background: radial-gradient(ellipse at top, #27209a, #090919 70%);
 }
 .app-phone .reference-header.is-scrolled:before {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: #0b0b15bb;
+  mask-image: linear-gradient(black 88%, transparent);
 }
 .reference-wallet .offer-tile {
   width: 100%;
@@ -1084,8 +1081,8 @@
 }
 
 .app-phone .light-rays canvas {
-  filter: none !important;
-  transform: none !important;
+  filter: blur(1.6px);
+  transform: scaleX(1.014);
 }
 .app-phone .reference-iban,
 .reference-crypto-hero,
@@ -1157,9 +1154,8 @@
   background: radial-gradient(ellipse at top, #27209a, #090919 70%);
 }
 .app-phone .reference-header.is-scrolled:before {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: #0b0b15bb;
+  mask-image: linear-gradient(black 88%, transparent);
 }
 .reference-wallet .offer-tile {
   width: 100%;

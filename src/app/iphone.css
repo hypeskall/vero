@@ -128,64 +128,125 @@
   justify-content: center;
   align-items: flex-start;
   pointer-events: none;
-  z-index: 20;
+  z-index: 25;
 }
-.faceid-island {
-  position: relative;
-  display: grid;
-  place-items: center;
+.faceid-island-static {
+  width: 32.06cqw;
+  height: 9.41cqw;
+  border-radius: 5.1cqw;
   background: #000000;
-  border: none;
-  box-shadow: none;
-  overflow: hidden;
-  transform-origin: top center;
 }
-.faceid-ring-wrap {
+.faceid-island-gpu {
   position: relative;
-  width: 62%;
-  height: 62%;
+  width: 32.06cqw;
+  height: 32.06cqw;
+  background: #000000;
   display: grid;
   place-items: center;
-  perspective: 220px;
+  will-change: clip-path;
+  animation: faceid-island-morph 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.faceid-stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+}
+.faceid-scan-stage {
+  width: 60%;
+  height: 60%;
+  display: grid;
+  place-items: center;
+  perspective: 240px;
+  animation: faceid-scan-life 2.25s ease forwards;
 }
 .faceid-aura {
   position: absolute;
-  inset: -14%;
+  inset: -16%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(103, 245, 120, 0.38) 0%, rgba(103, 245, 120, 0.12) 52%, transparent 74%);
-  animation: faceid-aura 1.05s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(103, 245, 120, 0.44) 0%, rgba(103, 245, 120, 0.14) 50%, transparent 74%);
+  animation: faceid-aura-beat 2.25s ease-in-out forwards;
 }
 .faceid-orbit {
   position: absolute;
   inset: 8%;
   border-radius: 50%;
-  border: 2.4px solid #67f578;
-  box-shadow: 0 0 8px rgba(103, 245, 120, 0.72), inset 0 0 6px rgba(103, 245, 120, 0.25);
+  border: 2.5px solid #67f578;
+  box-shadow: 0 0 9px rgba(103, 245, 120, 0.72), inset 0 0 6px rgba(103, 245, 120, 0.28);
+  will-change: transform, opacity;
 }
 .faceid-orbit.orbit-a {
-  animation: faceid-orbit-a 0.9s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+  animation: faceid-spin-a 1.05s 0.18s cubic-bezier(0.28, 0, 0.22, 1) forwards;
 }
 .faceid-orbit.orbit-b {
-  animation: faceid-orbit-b 0.9s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+  animation: faceid-spin-b 1.05s 0.18s cubic-bezier(0.28, 0, 0.22, 1) forwards;
 }
-.faceid-check {
-  width: 64%;
-  height: 64%;
-  filter: drop-shadow(0 0 6px rgba(103, 245, 120, 0.55));
+.faceid-orbit.orbit-c {
+  animation: faceid-spin-c 1.05s 0.18s cubic-bezier(0.28, 0, 0.22, 1) forwards;
 }
-@keyframes faceid-orbit-a {
-  0% { transform: rotateZ(-16deg) rotateY(70deg) scale(0.88); opacity: 0.9; }
-  45% { transform: rotateZ(20deg) rotateX(58deg) scale(1); opacity: 1; }
+.faceid-check-stage {
+  width: 66%;
+  height: 66%;
+  filter: drop-shadow(0 0 7px rgba(103, 245, 120, 0.52));
+  opacity: 0;
+  animation: faceid-check-life 2.25s ease forwards;
+}
+.faceid-check-ring {
+  stroke-dasharray: 126;
+  stroke-dashoffset: 126;
+  animation: faceid-draw-ring 0.34s 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.faceid-check-path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: faceid-draw-check 0.3s 1.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes faceid-island-morph {
+  0%, 4% {
+    clip-path: inset(0 0 70.65% 0 round 19px);
+  }
+  16%, 78% {
+    clip-path: inset(0 0 0 0 round 34px);
+  }
+  92%, 100% {
+    clip-path: inset(0 0 70.65% 0 round 19px);
+  }
+}
+@keyframes faceid-scan-life {
+  0%, 7% { opacity: 0; transform: scale(0.7); }
+  16%, 48% { opacity: 1; transform: scale(1); }
+  54%, 100% { opacity: 0; transform: scale(0.95); }
+}
+@keyframes faceid-check-life {
+  0%, 48% { opacity: 0; transform: scale(0.84); }
+  55%, 76% { opacity: 1; transform: scale(1); }
+  84%, 100% { opacity: 0; transform: scale(0.68); }
+}
+@keyframes faceid-spin-a {
+  0% { transform: rotateZ(-14deg) rotateY(72deg) scale(0.86); }
+  45% { transform: rotateZ(24deg) rotateX(58deg) scale(1); }
+  100% { transform: rotateZ(0deg) rotateY(0deg) scale(1); }
+}
+@keyframes faceid-spin-b {
+  0% { transform: rotateZ(18deg) rotateX(70deg) scale(0.9); }
+  50% { transform: rotateZ(-18deg) rotateY(56deg) scale(1); }
+  100% { transform: rotateZ(0deg) rotateX(0deg) scale(1); }
+}
+@keyframes faceid-spin-c {
+  0% { transform: rotateZ(45deg) rotateY(65deg) scale(0.82); opacity: 0.7; }
+  55% { transform: rotateZ(-10deg) rotateX(40deg) scale(0.98); opacity: 0.9; }
   100% { transform: rotateZ(0deg) rotateY(0deg) scale(1); opacity: 1; }
 }
-@keyframes faceid-orbit-b {
-  0% { transform: rotateZ(16deg) rotateX(68deg) scale(0.9); opacity: 0.85; }
-  48% { transform: rotateZ(-14deg) rotateY(56deg) scale(1); opacity: 1; }
-  100% { transform: rotateZ(0deg) rotateX(0deg) scale(1); opacity: 1; }
+@keyframes faceid-aura-beat {
+  0%, 10% { opacity: 0; transform: scale(0.85); }
+  30%, 60% { opacity: 1; transform: scale(1.06); }
+  85%, 100% { opacity: 0; transform: scale(0.8); }
 }
-@keyframes faceid-aura {
-  0%, 100% { opacity: 0.7; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.06); }
+@keyframes faceid-draw-ring {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes faceid-draw-check {
+  to { stroke-dashoffset: 0; }
 }
 .app-phone .welcome-screen .light-rays {
   translate: 0 7cqw;
@@ -874,8 +935,8 @@
 }
 
 .app-phone .light-rays canvas {
-  filter: blur(1.6px);
-  transform: scaleX(1.014);
+  filter: none !important;
+  transform: none !important;
 }
 .app-phone .reference-iban,
 .reference-crypto-hero,
@@ -1023,8 +1084,8 @@
 }
 
 .app-phone .light-rays canvas {
-  filter: blur(1.6px);
-  transform: scaleX(1.014);
+  filter: none !important;
+  transform: none !important;
 }
 .app-phone .reference-iban,
 .reference-crypto-hero,

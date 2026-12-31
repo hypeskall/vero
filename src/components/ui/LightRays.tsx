@@ -46,15 +46,19 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
     const scene = canvas.closest("[data-tab-scene]");
     let frame = 0,
       last = -100,
+      startedAt: number | null = null,
       visible = true;
     const draw = (time: number) => {
+      if (startedAt === null) startedAt = time;
       if (!mode.matches) frame = requestAnimationFrame(draw);
       if (time - last < 31 && !mode.matches) return;
       last = time;
-      const t = mode.matches ? 0.35 : time / 8000;
+      const elapsed = Math.max(0, time - startedAt);
+      const t = mode.matches ? 0 : elapsed / 9000;
       const phase = 2 * Math.PI * t;
       const pink = theme === "points" || theme === "EUR";
       const diffuse = theme === "mist";
+      const isHome = theme === "RON" || theme === "home" || theme === "all";
       const beams = paths[theme] || paths.home;
       ctx.clearRect(0, 0, 384, 600);
       ctx.globalCompositeOperation = "lighter";
@@ -71,39 +75,50 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
           b[7] - drift,
         );
         const strength =
-          theme === "welcome" ? 0.96 : 0.5 + 0.5 * Math.cos(phase);
+          theme === "welcome" || theme === "chat"
+            ? 0.96
+            : isHome
+              ? 0.78 + 0.22 * Math.cos(phase)
+              : 0.5 + 0.5 * Math.cos(phase);
+        // Home always starts at vivid electric royal blue (226) -> indigo/violet (262) -> cyan/teal (184) -> back to blue
+        const homeHue =
+          226 + 38 * Math.sin(phase * 1.0) - (Math.cos(phase) < 0 ? 18 * Math.abs(Math.cos(phase)) : 0);
         const hue =
           palette === "teal"
             ? 178
             : palette === "blue"
               ? 228
               : theme === "welcome" || theme === "chat"
-                ? 234
+                ? 230
                 : theme === "payments"
                   ? 218 + 52 * Math.sin(phase + index * 2.1)
                   : pink
-                  ? 285 + 17 * Math.sin(phase)
-                  : theme === "crypto"
-                    ? 213
-                    : 211 + 36 * Math.sin(phase - 0.85);
+                    ? 285 + 17 * Math.sin(phase)
+                    : theme === "crypto"
+                      ? 213
+                      : isHome
+                        ? homeHue
+                        : 211 + 36 * Math.sin(phase - 0.85);
         const gradient = ctx.createLinearGradient(0, 0, 384, 0);
         for (let i = 0; i < 5; i++) {
           const x = i / 4;
           const wave =
-            theme === "welcome"
-              ? 0.93
-              : 0.5 + 0.5 * Math.cos(phase + (0.5 - x) * 1.48);
+            theme === "welcome" || theme === "chat"
+              ? 0.96
+              : isHome
+                ? 0.58 + 0.42 * Math.cos(phase + (0.5 - x) * 1.4)
+                : 0.5 + 0.5 * Math.cos(phase + (0.5 - x) * 1.48);
           const shift =
             palette === "dynamic"
               ? theme === "credit"
                 ? 42 - 66 * x
                 : theme === "invest"
                   ? -42 * x
-                  : 16 * x - 8
+                  : 22 * x - 11
               : 0;
           gradient.addColorStop(
             x,
-            `hsla(${hue + shift},100%,52%,${0.18 + 0.82 * wave})`,
+            `hsla(${hue + shift},100%,${isHome ? 56 : 52}%,${0.28 + 0.72 * wave})`,
           );
         }
         ctx.lineJoin = "round";
@@ -118,8 +133,24 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
           ctx!.lineWidth = width;
           ctx!.stroke(path);
         }
-        const intensity = diffuse ? 0.36 : theme === "payments" ? 0.62 : theme === "chat" ? 1.3 : theme === "RON" ? 1.16 : 1;
-        const spread = diffuse ? 260 : theme === "payments" ? 230 + strength * 70 : theme === "chat" ? 140 + strength * 60 : (theme === "RON" ? 52 : 34) + strength * 179;
+        const intensity = diffuse
+          ? 0.36
+          : theme === "payments"
+            ? 0.62
+            : theme === "chat"
+              ? 1.3
+              : isHome
+                ? 1.48
+                : 1;
+        const spread = diffuse
+          ? 260
+          : theme === "payments"
+            ? 230 + strength * 70
+            : theme === "chat"
+              ? 140 + strength * 60
+              : isHome
+                ? 78 + strength * 185
+                : 34 + strength * 179;
         for (let i = 32; i > 0; i--)
           stroke(
             spread * (i / 23) ** 1.6,
@@ -130,16 +161,21 @@ export function LightRays({ theme = "home" }: { theme?: string }) {
           const core = ctx.createLinearGradient(0, 0, 384, 0);
           for (let i = 0; i <= 6; i++) {
             const v =
-              theme === "welcome" || theme === "chat"
-                ? 0.96
+              theme === "welcome" || theme === "chat" || isHome
+                ? 0.98
                 : 0.5 + 0.5 * Math.cos(phase + (0.5 - i / 6) * 1.55);
             core.addColorStop(
               i / 6,
-              `rgba(242,248,255,${0.16 + 0.84 * Math.sqrt(v)})`,
+              `rgba(244,249,255,${0.2 + 0.8 * Math.sqrt(v)})`,
             );
           }
           for (let i = 16; i > 0; i--)
-            stroke((theme === "chat" ? 28 : 3 + strength * 35) * (i / 12) ** 1.65, theme === "chat" ? 0.14 : 0.093, core);
+            stroke(
+              (theme === "chat" || isHome ? 26 + strength * 18 : 3 + strength * 35) *
+                (i / 12) ** 1.65,
+              theme === "chat" || isHome ? 0.135 : 0.093,
+              core,
+            );
         }
       });
     };

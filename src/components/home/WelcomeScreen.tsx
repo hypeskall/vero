@@ -32,7 +32,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   }, [check, verify]);
   useEffect(() => {
     if (check) return;
-    const timer = window.setTimeout(onDone, reduced ? 0 : 2320);
+    const timer = window.setTimeout(onDone, reduced ? 0 : 2450);
     return () => window.clearTimeout(timer);
   }, [onDone, reduced, check]);
   return (
